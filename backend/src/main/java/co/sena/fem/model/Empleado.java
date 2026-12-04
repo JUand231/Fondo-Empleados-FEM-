@@ -24,7 +24,10 @@ public class Empleado {
     @Column(nullable = false, unique = true, length = 15)
     private String celular;
 
+    @Column(length = 80)
     private String correo;
+
+    @Column(length = 120)
     private String direccion;
 
     @Column(nullable = false)
