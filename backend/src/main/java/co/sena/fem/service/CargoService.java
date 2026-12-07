@@ -38,4 +38,8 @@ public class CargoService {
         }
         return repository.save(cargo);
     }
+
+    public Cargo obtenerPorId(Integer id) {
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Cargo no encontrado: " + id));
+    }
 }
