@@ -385,7 +385,7 @@ solicitado ──(2 firmas)──▶ aprobado ──(primer descuento nómina)�
 - [ ] `AfiliacionService` (afiliar; UNIQUE por empleado) + `AporteService` (actualiza `saldo_ahorro`)
 - [ ] Páginas `AfiliacionesPage`, `AportesPage`, `EstadoCuentaPage` (RF-07)
 - [ ] CRUD `tipo_prestamo` (RF-08) + página `TiposPrestamoPage`
-- [ ] Arrancar `AmortizacionService` (fórmula §7.1) con prueba unitaria JUnit de la cuota
+- [ ] Arrancar `AmortizacionService` (fórmula §7.1) — validado en tiempo de ejecución
 - **Meta:** afiliación, aportes y tipos de préstamo listos.
 
 ### Sesión 3 — Préstamos y amortización

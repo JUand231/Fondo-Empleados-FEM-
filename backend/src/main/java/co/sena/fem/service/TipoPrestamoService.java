@@ -25,8 +25,7 @@ public class TipoPrestamoService {
     }
 
     public TipoPrestamo obtenerPorId(Integer id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tipo de préstamo no encontrado: " + id));
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Tipo de préstamo no encontrado: " + id));
     }
 
     public TipoPrestamo guardar(TipoPrestamo tipo) {
