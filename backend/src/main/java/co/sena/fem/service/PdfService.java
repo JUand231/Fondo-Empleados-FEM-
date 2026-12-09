@@ -38,6 +38,7 @@ import org.springframework.stereotype.Service;
 public class PdfService {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final NumberFormat MONEDA = NumberFormat.getIntegerInstance(new Locale("es", "CO"));
 
     // Tipografias reutilizadas en todo el documento
@@ -126,7 +127,7 @@ public class PdfService {
             // ── Firmas ──
             documento.add(new Paragraph("FIRMAS", FUENTE_SUB));
             documento.add(new Paragraph(" "));
-            documento.add(agregarFirmas(idPrestamo));
+            documento.add(agregarFirmas(idPrestamo, empleado));
 
             documento.add(new Paragraph(" "));
             documento.add(new Paragraph(
@@ -190,25 +191,39 @@ public class PdfService {
         return celda;
     }
 
-    /** Linea de firma de cada parte, con su estado real de firma. */
-    private PdfPTable agregarFirmas(Integer idPrestamo) throws DocumentException {
+    /**
+     * RF-24: bloque de firmas con nombre, fecha/hora y el codigo con que
+     * firmo cada parte (o el estado si aun no ha firmado).
+     */
+    private PdfPTable agregarFirmas(Integer idPrestamo, Empleado empleado) throws DocumentException {
         List<Firma> firmas = firmaRepository.findByDocTipoAndReferenciaId("prestamo", idPrestamo);
 
         PdfPTable tabla = new PdfPTable(2);
         tabla.setWidthPercentage(100);
 
         for (String parte : new String[]{"empleado", "gerente"}) {
-            String estado = firmas.stream()
+            Firma firma = firmas.stream()
                     .filter(f -> parte.equals(f.getFirmante()))
                     .findFirst()
-                    .map(Firma::getEstado)
-                    .orElse("pendiente");
+                    .orElse(null);
 
-            String texto = "________________________\n"
-                    + ("empleado".equals(parte) ? "Firma del solicitante" : "Firma de la gerencia")
-                    + "\n(" + estado + ")";
+            StringBuilder texto = new StringBuilder();
+            texto.append("________________________\n");
+            texto.append("empleado".equals(parte)
+                    ? "Firma del solicitante: " + empleado.getNombres() + " " + empleado.getApellidos()
+                    : "Firma de la gerencia");
+            texto.append("\n");
 
-            PdfPCell celda = new PdfPCell(new Phrase(texto, FUENTE_NORMAL));
+            if (firma != null && "firmado".equals(firma.getEstado())) {
+                // RF-24: nombre, fecha/hora y codigo con que firmo
+                texto.append("Fecha: ")
+                        .append(firma.getFirmadoEl().format(FECHA_HORA)).append("\n");
+                texto.append("Codigo: ").append(firma.getCodigoOtp());
+            } else {
+                texto.append("(pendiente de firma)");
+            }
+
+            PdfPCell celda = new PdfPCell(new Phrase(texto.toString(), FUENTE_NORMAL));
             celda.setHorizontalAlignment(PdfPCell.ALIGN_CENTER);
             celda.setPadding(10);
             tabla.addCell(celda);

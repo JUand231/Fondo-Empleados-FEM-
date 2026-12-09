@@ -25,6 +25,12 @@ public class AfiliacionController {
         return service.obtenerPorId(id);
     }
 
+    /** RF-07: estado de cuenta del afiliado (saldo + préstamos vigentes). */
+    @GetMapping("/empleado/{idEmpleado}/estado-cuenta")
+    public java.util.Map<String, Object> estadoDeCuenta(@PathVariable Integer idEmpleado) {
+        return service.estadoDeCuenta(idEmpleado);
+    }
+
     @PostMapping
     public Afiliacion afiliar(@RequestBody Afiliacion afiliacion) {
         return service.afiliar(afiliacion);
