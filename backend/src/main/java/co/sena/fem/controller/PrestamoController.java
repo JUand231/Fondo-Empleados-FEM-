@@ -2,10 +2,14 @@ package co.sena.fem.controller;
 
 import co.sena.fem.model.PlanPago;
 import co.sena.fem.model.Prestamo;
+import co.sena.fem.service.PdfService;
 import co.sena.fem.service.PrestamoService;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,9 +17,11 @@ import org.springframework.web.bind.annotation.*;
 public class PrestamoController {
 
     private final PrestamoService service;
+    private final PdfService pdfService;
 
-    public PrestamoController(PrestamoService service) {
+    public PrestamoController(PrestamoService service, PdfService pdfService) {
         this.service = service;
+        this.pdfService = pdfService;
     }
 
     @GetMapping
@@ -31,6 +37,24 @@ public class PrestamoController {
     @GetMapping("/{id}/plan")
     public List<PlanPago> planDePagos(@PathVariable Integer id) {
         return service.obtenerPlanDePagos(id);
+    }
+
+    /**
+     * Pagaré en PDF descargable:
+     * GET /api/prestamos/1/pagare
+     *
+     * El header Content-Disposition hace que el navegador abra el dialogo
+     * de "Guardar como" en vez de mostrar el contenido en pantalla.
+     */
+    @GetMapping("/{id}/pagare")
+    public ResponseEntity<byte[]> pagare(@PathVariable Integer id) {
+        byte[] pdf = pdfService.generarPagare(id);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=pagare-prestamo-" + id + ".pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
     @GetMapping("/simular")
