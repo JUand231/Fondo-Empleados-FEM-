@@ -18,9 +18,16 @@ public class EmpleadoService {
         return repository.findByActivoTrue();
     }
 
+    /**
+     * Listado completo de empleados: trae ACTIVOS e INACTIVOS.
+     *
+     * El frontend es quien filtra por estado (chip Todos/Activos/Inactivos);
+     * si el backend solo devolviera los activos, un empleado inactivado
+     * desaparecia de la vista y no se podria ver nunca mas.
+     */
     public List<Empleado> buscar(String texto) {
         if (texto == null || texto.isBlank()) {
-            return repository.findByActivoTrue();
+            return repository.findAll();
         }
         String limpio = texto.trim();
 
