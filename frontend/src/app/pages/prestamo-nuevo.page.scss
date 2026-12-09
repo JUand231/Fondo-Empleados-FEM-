@@ -1,0 +1,26 @@
+/* Simulador de préstamo: tarjeta de simulación */
+
+.sim {
+  position: sticky;
+  top: 104px;
+  background: #fbfaff;
+  border-color: var(--accent-line);
+}
+
+.sim__label {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.sim__cuota {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}

@@ -1,0 +1,179 @@
+<div class="page">
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">RF-01 · RF-04 — Base confiable de datos</div>
+      <h1>Empleados</h1>
+      <p>Consulta, registra y actualiza los datos personales de los afiliados.</p>
+    </div>
+    <div class="row">
+      <a class="btn btn--ghost" routerLink="/fondo">Ver afiliados</a>
+      <button class="btn btn--primary" (click)="nuevo()">＋ Nuevo empleado</button>
+    </div>
+  </div>
+
+  <section class="glass glass--pad glass--line anim-in anim-2">
+    <div class="toolbar">
+      <div class="search" style="flex:1;max-width:420px">
+        <input class="input" placeholder="Buscar por documento, nombre o apellido…"
+               [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" />
+      </div>
+
+      <div class="seg">
+        @for (op of ['todos', 'activos', 'inactivos']; track op) {
+          <button [class.is-active]="filtro() === op" (click)="filtro.set(op)">
+            {{ op === 'todos' ? 'Todos' : op === 'activos' ? 'Activos' : 'Inactivos' }}
+          </button>
+        }
+      </div>
+
+      <span class="mute mono">{{ visibles.length }} resultado(s)</span>
+    </div>
+
+    @if (cargando()) {
+      <div class="empty"><span class="icon-chip">⏳</span><p>Cargando empleados…</p></div>
+    } @else if (visibles.length === 0) {
+      <div class="empty">
+        <span class="icon-chip">⌕</span>
+        <p>No hay empleados que coincidan con la búsqueda.</p>
+        <button class="btn btn--sm btn--ghost" (click)="busqueda.set(''); filtro.set('todos')">Limpiar filtros</button>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Empleado</th>
+              <th scope="col">Cargo</th>
+              <th scope="col">Celular</th>
+              <th scope="col">Salario</th>
+              <th scope="col">Estado</th>
+              <th scope="col" style="text-align:right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of visibles; track e.idEmpleado) {
+              <tr>
+                <td>
+                  <div class="row" style="gap:11px;flex-wrap:nowrap">
+                    <span class="avatar">{{ iniciales(e.nombres + ' ' + e.apellidos) }}</span>
+                    <span>
+                      <strong>{{ e.nombres }} {{ e.apellidos }}</strong><br>
+                      <span class="mute mono">CC {{ e.documento }}</span>
+                    </span>
+                  </div>
+                </td>
+                <td>{{ e.cargo.nombre }}</td>
+                <td class="mono">{{ e.celular }}</td>
+                <td class="mono">{{ money(e.salario) }}</td>
+                <td>
+                  <span [class]="'badge ' + (e.activo ? 'badge--ok' : 'badge--danger')">
+                    {{ e.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row row--end" style="gap:8px;flex-wrap:nowrap">
+                    <button class="btn btn--sm" (click)="editar(e)">Editar</button>
+                    @if (e.activo) {
+                      <button class="btn btn--sm btn--danger" (click)="inactivar(e)">Inactivar</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <!-- MODAL: crear / editar empleado -->
+  @if (modal()) {
+    <div class="overlay" (click)="cerrar()">
+      <div class="modal glass glass--line anim-in" (click)="$event.stopPropagation()">
+        <div class="panel-title">
+          <h2>
+            <span class="dot"></span>
+            {{ editando() ? 'Editar datos del empleado' : 'Nuevo empleado' }}
+          </h2>
+          <button class="btn btn--sm btn--ghost" (click)="cerrar()">✕</button>
+        </div>
+
+        @if (editando()) {
+          <div class="note" style="margin-bottom:16px">
+            Los cambios quedan <strong>pendientes de firma</strong>: el empleado debe autorizarlos
+            con el código OTP enviado a su WhatsApp (RF-13 · RN-07).
+          </div>
+        }
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="label">Documento *</span>
+            <input class="input" [ngModel]="borrador().documento"
+                   (ngModelChange)="setCampo('documento', $event)" placeholder="1032456789" />
+          </label>
+
+          <label class="field">
+            <span class="label">Celular *</span>
+            <input class="input" [ngModel]="borrador().celular"
+                   (ngModelChange)="setCampo('celular', $event)" placeholder="3001234567" />
+          </label>
+
+          <label class="field">
+            <span class="label">Nombres *</span>
+            <input class="input" [ngModel]="borrador().nombres"
+                   (ngModelChange)="setCampo('nombres', $event)" />
+          </label>
+
+          <label class="field">
+            <span class="label">Apellidos *</span>
+            <input class="input" [ngModel]="borrador().apellidos"
+                   (ngModelChange)="setCampo('apellidos', $event)" />
+          </label>
+
+          <label class="field">
+            <span class="label">Correo</span>
+            <input class="input" type="email" [ngModel]="borrador().correo"
+                   (ngModelChange)="setCampo('correo', $event)" />
+          </label>
+
+          <label class="field">
+            <span class="label">Fecha de nacimiento</span>
+            <input class="input" type="date" [ngModel]="borrador().fechaNacimiento"
+                   (ngModelChange)="setCampo('fechaNacimiento', $event)" />
+          </label>
+
+          <label class="field">
+            <span class="label">Cargo</span>
+            <select class="select" [ngModel]="borrador().cargo?.idCargo"
+                    (ngModelChange)="setCampo('cargo', $event)">
+              <option [value]="1">Analista de Sistemas</option>
+              <option [value]="2">Técnico de Mantenimiento</option>
+              <option [value]="3">Auxiliar Administrativo</option>
+              <option [value]="4">Profesional de Recursos Humanos</option>
+              <option [value]="5">Coordinador de Operaciones</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="label">Salario</span>
+            <input class="input mono" type="number" [ngModel]="borrador().salario"
+                   (ngModelChange)="setCampo('salario', +$event)" />
+          </label>
+
+          <label class="field" style="grid-column:1/-1">
+            <span class="label">Dirección</span>
+            <input class="input" [ngModel]="borrador().direccion"
+                   (ngModelChange)="setCampo('direccion', $event)" />
+          </label>
+        </div>
+
+        <div class="row row--end" style="margin-top:20px">
+          <button class="btn btn--ghost" (click)="cerrar()">Cancelar</button>
+          <button class="btn btn--primary" (click)="guardar()">
+            {{ editando() ? 'Guardar y pedir firma' : 'Registrar empleado' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

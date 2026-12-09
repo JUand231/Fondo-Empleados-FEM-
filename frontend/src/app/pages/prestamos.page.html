@@ -1,0 +1,88 @@
+<div class="page">
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">RF-09 · RF-23 — Cartera de créditos</div>
+      <h1>Préstamos</h1>
+      <p>Solicitudes, aprobaciones y tabla de amortización de cada crédito.</p>
+    </div>
+    <a class="btn btn--primary" routerLink="/prestamos/nuevo">⚡ Nueva solicitud</a>
+  </div>
+
+  <section class="glass glass--pad glass--line anim-in anim-2">
+    <div class="toolbar">
+      <div class="search" style="flex:1;max-width:360px">
+        <input class="input" placeholder="Buscar por empleado o #préstamo…"
+               [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" />
+      </div>
+
+      <div class="seg">
+        @for (e of estados; track e.valor) {
+          <button [class.is-active]="estado() === e.valor" (click)="estado.set(e.valor)">
+            {{ e.etiqueta }}
+          </button>
+        }
+      </div>
+
+      <span class="mute mono">{{ visibles.length }} préstamo(s)</span>
+    </div>
+
+    @if (cargando()) {
+      <div class="empty"><span class="icon-chip">⏳</span><p>Cargando cartera…</p></div>
+    } @else if (visibles.length === 0) {
+      <div class="empty">
+        <span class="icon-chip">◈</span>
+        <p>No hay préstamos con estos filtros.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Empleado</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Monto</th>
+              <th scope="col">Cuota</th>
+              <th scope="col">Plazo</th>
+              <th scope="col">Firmas</th>
+              <th scope="col">Estado</th>
+              <th scope="col" style="text-align:right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of visibles; track p.idPrestamo) {
+              <tr>
+                <td class="mono">#{{ p.idPrestamo }}</td>
+                <td>
+                  <div class="row" style="gap:10px;flex-wrap:nowrap">
+                    <span class="avatar">{{ iniciales(p.empleado.nombres + ' ' + p.empleado.apellidos) }}</span>
+                    <span>
+                      <strong>{{ p.empleado.nombres }} {{ p.empleado.apellidos }}</strong><br>
+                      <span class="mute">{{ p.empleado.cargo.nombre }}</span>
+                    </span>
+                  </div>
+                </td>
+                <td>{{ p.tipo.nombre }}</td>
+                <td class="mono">{{ money(p.monto) }}</td>
+                <td class="mono">{{ money(p.cuotaMensual) }}</td>
+                <td class="mono">{{ p.plazoMeses }} m</td>
+                <td>
+                  <span [class]="'badge ' + (firmasDe(p) === 2 ? 'badge--ok' : 'badge--warn')">
+                    {{ firmasDe(p) }}/2
+                  </span>
+                </td>
+                <td><span [class]="'badge ' + etiquetaEstado(p.estado).clase">{{ etiquetaEstado(p.estado).label }}</span></td>
+                <td>
+                  <div class="row row--end" style="gap:8px;flex-wrap:nowrap">
+                    <a class="btn btn--sm btn--ghost" [routerLink]="['/prestamos', p.idPrestamo]">Ver plan</a>
+                    <button class="btn btn--sm" (click)="enviarCodigo(p)">Firmar</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

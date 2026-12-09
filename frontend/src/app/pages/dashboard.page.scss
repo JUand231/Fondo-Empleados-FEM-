@@ -1,0 +1,76 @@
+/* Dashboard: gráfico de barras, lista de pendientes y skeleton */
+
+/* ---- gráfico ---- */
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 210px;
+  padding-top: 22px;
+}
+
+.chart__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  height: 100%;
+}
+
+.chart__val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-mute);
+}
+
+.chart__bar {
+  width: 100%;
+  max-width: 48px;
+  min-height: 8px;
+  border-radius: 7px 7px 4px 4px;
+  background: linear-gradient(180deg, #a99bfb, #7a6bf0);
+  position: relative;
+  transition: filter 0.22s, transform 0.22s;
+  transform-origin: bottom;
+  animation: growBar 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chart__bar:hover {
+  filter: saturate(1.15) brightness(0.97);
+  transform: scaleY(1.02);
+}
+
+.chart__col:last-child .chart__bar {
+  background: linear-gradient(180deg, #6c5ce7, #5a4ad4);
+}
+
+.chart__col em {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+@keyframes growBar {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* ---- pendientes ---- */
+.pend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--glass-border);
+  transition: border-color 0.22s, background 0.22s;
+}
+.pend + .pend { margin-top: 12px; }
+.pend:hover { border-color: var(--accent-line); background: #faf9ff; }

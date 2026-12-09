@@ -1,0 +1,188 @@
+<div class="page">
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">RF-15 · RF-18 — Firma digital por WhatsApp</div>
+      <h1>Firma con código <span class="text-grad">OTP</span></h1>
+      <p>El código de 6 dígitos vence en 10 minutos y admite 3 intentos (RN-06 · RN-11).</p>
+    </div>
+    <a class="btn btn--ghost" routerLink="/prestamos">← Volver a préstamos</a>
+  </div>
+
+  <div class="grid grid--2">
+    <!-- ============ DOCUMENTO ============ -->
+    <section class="glass glass--pad glass--line anim-in anim-1">
+      <div class="panel-title">
+        <h2><span class="dot"></span> Documento a firmar</h2>
+        @if (pendiente) {
+          <span [class]="'badge ' + (firmante() === 'EMPLEADO' ? 'badge--cyan' : 'badge--violet')">
+            Firmante: {{ firmante() === 'EMPLEADO' ? 'Empleado' : 'Gerente' }}
+          </span>
+        }
+      </div>
+
+      <div class="field" style="margin-bottom:16px">
+        <span class="label">Selecciona el préstamo</span>
+        <select class="select" aria-label="Préstamo a firmar"
+                [ngModel]="seleccion()"
+                (ngModelChange)="seleccion.set(+$event); cambiarFirmante('EMPLEADO')">
+          @for (p of prestamos(); track p.idPrestamo; let i = $index) {
+            <option [value]="i">
+              #{{ p.idPrestamo }} · {{ p.empleado.nombres }} {{ p.empleado.apellidos }} · {{ p.tipo.nombre }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="seg seg--full">
+        <button [class.is-active]="firmante() === 'EMPLEADO'" (click)="cambiarFirmante('EMPLEADO')">Firma del empleado</button>
+        <button [class.is-active]="firmante() === 'GERENTE'" (click)="cambiarFirmante('GERENTE')">Firma de la gerente</button>
+      </div>
+
+      @if (pendiente; as p) {
+        <div class="doc anim-in">
+          <div class="doc__head">
+            <div>
+              <p class="mute mono">PRÉSTAMO #{{ p.idPrestamo }}</p>
+              <h2>{{ p.tipo.nombre }}</h2>
+            </div>
+            <span class="icon-chip icon-chip--violet">✎</span>
+          </div>
+
+          <div class="doc__grid">
+            <div><span class="mute">Empleado</span><strong>{{ p.empleado.nombres }} {{ p.empleado.apellidos }}</strong></div>
+            <div><span class="mute">Documento</span><strong class="mono">{{ p.empleado.documento }}</strong></div>
+            <div><span class="mute">Monto</span><strong class="mono">{{ money(p.monto) }}</strong></div>
+            <div><span class="mute">Plazo</span><strong>{{ p.plazoMeses }} meses</strong></div>
+            <div><span class="mute">Tasa</span><strong class="mono">{{ p.tasaAnual }} %</strong></div>
+            <div><span class="mute">Cuota</span><strong class="mono">{{ money(p.cuotaMensual) }}</strong></div>
+          </div>
+
+          <div class="doc__signs">
+            @for (f of p.firmas; track f.idFirma) {
+              <div [class]="'sign-block' + (f.estado === 'firmada' ? ' sign-block--done' : '')">
+                <div class="sign-block__head">
+                  <strong style="font-size:13.5px">
+                    {{ f.firmante === 'EMPLEADO' ? 'Empleado' : 'Gerente' }}
+                  </strong>
+                  @if (f.estado === 'firmada') {
+                    <span class="badge badge--ok">Firmada</span>
+                  } @else {
+                    <span class="badge badge--warn">Pendiente</span>
+                  }
+                </div>
+                <span class="mute mono">{{ f.firmadoEl ?? '—' }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="empty">
+          <span class="icon-chip">⌛</span>
+          <p>No hay préstamos pendientes de firma.</p>
+        </div>
+      }
+    </section>
+
+    <!-- ============ OTP ============ -->
+    <section class="glass glass--pad otp-panel anim-in anim-2">
+      <div class="panel-title">
+        <h2><span class="dot" style="background:var(--ok)"></span> Código de seguridad</h2>
+        @if (estado() === 'enviado' || estado() === 'verificando') {
+          <span class="countdown mono">{{ restante }}</span>
+        }
+      </div>
+
+      @switch (estado()) {
+        @case ('idle') {
+          <div class="center">
+            <div class="ring">✆</div>
+            <h2>Enviamos el código por WhatsApp</h2>
+            <p class="dim">
+              Se enviará un código de 6 dígitos al celular del
+              {{ firmante() === 'EMPLEADO' ? 'empleado' : 'gerente' }}
+              @if (pendiente; as p) {
+                terminado en <span class="mono">{{ p.empleado.celular.slice(-4) }}</span>
+              }.
+            </p>
+            <button class="btn btn--primary btn--block" (click)="enviar()" [disabled]="!pendiente">
+              Enviar código por WhatsApp
+            </button>
+            <div class="note" style="margin-top:16px">
+              Modo demo: el código <strong class="mono">{{ otpDemo }}</strong> aparece en pantalla
+              para que puedas evidenciar el flujo.
+            </div>
+          </div>
+        }
+
+        @case ('enviado') {
+          <div class="center">
+            <div class="otp" (paste)="pegar($event)">
+              @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+                <input
+                  [id]="'otp-' + i"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="1"
+                  [class.filled]="digitos()[i] !== ''"
+                  [ngModel]="digitos()[i]"
+                  (ngModelChange)="digito(i, $event)"
+                  (keydown)="retroceso(i, $event)"
+                />
+              }
+            </div>
+
+            <p class="msg" [class.msg--err]="intentos() > 0">{{ mensaje() }}</p>
+
+            <div class="code-demo">
+              <span class="mute">Código de prueba:</span>
+              <strong class="mono">{{ otpDemo }}</strong>
+            </div>
+
+            <div class="row" style="justify-content:center">
+              <button class="btn btn--ghost btn--sm" (click)="reenviar()" [disabled]="!puedeReenviar">
+                Reenviar código ({{ 3 - intentos() }} restantes)
+              </button>
+              <button class="btn btn--sm" (click)="cambiarFirmante(firmante())">Cancelar</button>
+            </div>
+
+            @if (estado() === 'verificando') {
+              <p class="dim" style="margin-top:14px">Verificando…</p>
+            }
+          </div>
+        }
+
+        @case ('verificando') {
+          <div class="center">
+            <div class="ring ring--pulse">✓</div>
+            <h2>Verificando el código…</h2>
+            <p class="dim">Estamos validando tu firma digital.</p>
+          </div>
+        }
+
+        @case ('exito') {
+          <div class="center anim-in">
+            <div class="ring ring--ok">✓</div>
+            <h2 class="text-grad">¡Firma registrada!</h2>
+            <p class="dim">{{ mensaje() }}</p>
+
+            @if (pendiente; as p) {
+              <div class="note note--ok" style="text-align:left">
+                <strong>{{ p.empleado.nombres }} {{ p.empleado.apellidos }}</strong> ·
+                préstamo #{{ p.idPrestamo }}<br>
+                Firma <strong>{{ firmante() }}</strong> · {{ 'hoy' }}
+              </div>
+            }
+
+            <div class="grid" style="gap:10px;margin-top:16px">
+              <button class="btn btn--block"
+                      (click)="cambiarFirmante(firmante() === 'EMPLEADO' ? 'GERENTE' : 'EMPLEADO')">
+                Firmar como {{ firmante() === 'EMPLEADO' ? 'gerente' : 'empleado' }}
+              </button>
+              <a class="btn btn--primary btn--block" [routerLink]="['/prestamos', pendiente?.idPrestamo]">Ver préstamo</a>
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<div class="page">
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">RF-05 · RF-06 · RF-07 — Ahorro colectivo</div>
+      <h1>Fondo y aportes</h1>
+      <p>Afiliados al fondo, aporte mensual y saldo de ahorro acumulado.</p>
+    </div>
+    <a class="btn btn--ghost" routerLink="/empleados">Ver empleados</a>
+  </div>
+
+  <div class="grid grid--3">
+    <article class="glass glass--hot kpi anim-in anim-1">
+      <div class="kpi__top">
+        <span class="kpi__label">Afiliados</span>
+        <span class="icon-chip">◎</span>
+      </div>
+      <div class="kpi__value">{{ afiliaciones().length }}</div>
+      <div class="kpi__foot">con aporte activo</div>
+    </article>
+
+    <article class="glass glass--hot kpi kpi--violet anim-in anim-2">
+      <div class="kpi__top">
+        <span class="kpi__label">Aporte promedio</span>
+        <span class="icon-chip icon-chip--violet">≡</span>
+      </div>
+      <div class="kpi__value">{{ money(aportePromedio) }}</div>
+      <div class="kpi__foot">por empleado al mes</div>
+    </article>
+
+    <article class="glass glass--hot kpi kpi--ok anim-in anim-3">
+      <div class="kpi__top">
+        <span class="kpi__label">Saldo acumulado</span>
+        <span class="icon-chip icon-chip--ok">$</span>
+      </div>
+      <div class="kpi__value">{{ money(totalAhorro) }}</div>
+      <div class="kpi__foot">total del fondo</div>
+    </article>
+  </div>
+
+  <div class="grid grid--side">
+    <section class="glass glass--pad glass--line anim-in anim-2">
+      <div class="panel-title">
+        <h2><span class="dot"></span> Afiliados al fondo</h2>
+        <span class="mute mono">UNIQUE(id_empleado) · un solo registro por empleado</span>
+      </div>
+
+      @if (cargando()) {
+        <div class="empty"><span class="icon-chip">⏳</span><p>Cargando afiliados…</p></div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Empleado</th>
+                <th scope="col">Cargo</th>
+                <th scope="col">Afiliado desde</th>
+                <th scope="col">Aporte mensual</th>
+                <th scope="col">Saldo de ahorro</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of afiliaciones(); track a.idAfiliacion) {
+                <tr>
+                  <td>
+                    <div class="row" style="gap:10px;flex-wrap:nowrap">
+                      <span class="avatar">{{ iniciales(a.empleado.nombres + ' ' + a.empleado.apellidos) }}</span>
+                      <span>
+                        <strong>{{ a.empleado.nombres }} {{ a.empleado.apellidos }}</strong><br>
+                        <span class="mute mono">{{ a.empleado.documento }}</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td>{{ a.empleado.cargo.nombre }}</td>
+                  <td class="mono">{{ a.fechaAfiliacion }}</td>
+                  <td class="mono">{{ money(a.aporteMensual) }}</td>
+                  <td class="mono"><strong class="text-grad">{{ money(a.saldoAhorro) }}</strong></td>
+                  <td><span [class]="'badge ' + (a.activo ? 'badge--ok' : 'badge--grey')">
+                    {{ a.activo ? 'Activo' : 'Inactivo' }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <aside class="stack">
+      <section class="glass glass--pad glass--line anim-in anim-3">
+        <div class="panel-title">
+          <h2><span class="dot" style="background:var(--ok)"></span>
+            Registrar aporte</h2>
+        </div>
+
+        <div class="grid" style="gap:14px">
+          <label class="field">
+            <span class="label">Empleado</span>
+            <select class="select" [ngModel]="empleadoId()" (ngModelChange)="empleadoId.set(+$event)">
+              @for (e of empleados(); track e.idEmpleado) {
+                <option [value]="e.idEmpleado">{{ e.nombres }} {{ e.apellidos }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="label">Periodo</span>
+            <input class="input mono" type="month" [ngModel]="periodo()" (ngModelChange)="periodo.set($event)" />
+          </label>
+
+          <label class="field">
+            <span class="label">Valor del aporte</span>
+            <input class="input mono" type="number" [ngModel]="monto()" (ngModelChange)="monto.set(+$event)" />
+          </label>
+
+          <div class="row" style="gap:8px">
+            <button class="btn btn--sm btn--ghost" (click)="monto.set(60000)">60k</button>
+            <button class="btn btn--sm btn--ghost" (click)="monto.set(120000)">120k</button>
+            <button class="btn btn--sm btn--ghost" (click)="monto.set(200000)">200k</button>
+          </div>
+
+          <button class="btn btn--primary btn--block" (click)="registrar()">Registrar aporte</button>
+        </div>
+
+        <div class="note" style="margin-top:16px">
+          Cada aporte actualiza el <strong>saldo de ahorro</strong> de la afiliación (RF-06) y alimenta
+          los descuentos de nómina del periodo.
+        </div>
+      </section>
+
+      <section class="glass glass--pad anim-in anim-4">
+        <div class="panel-title">
+          <h2><span class="dot" style="background:var(--neon-violet)"></span>
+            Estado de cuenta</h2>
+        </div>
+        <p class="mute" style="margin-top:0">
+          Consulta el saldo de ahorro y los préstamos vigentes de un empleado, junto con el porcentaje
+          de su salario que se llevan las cuotas (RF-07).
+        </p>
+        <a class="btn btn--block btn--ghost" routerLink="/prestamos">Ver préstamos vigentes →</a>
+      </section>
+    </aside>
+  </div>
+</div>

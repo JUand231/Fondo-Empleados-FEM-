@@ -1,0 +1,127 @@
+<div class="page">
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">RF-09 · RF-10 — Simulador en vivo</div>
+      <h1>Nueva solicitud de préstamo</h1>
+      <p>Ajusta monto y plazo: la cuota y el semáforo de endeudamiento se recalculan al instante.</p>
+    </div>
+    <a class="btn btn--ghost" routerLink="/prestamos">← Volver</a>
+  </div>
+
+  <div class="grid grid--side">
+    <!-- ============ FORMULARIO ============ -->
+    <section class="glass glass--pad glass--line anim-in anim-1">
+      <div class="panel-title">
+        <h2><span class="dot"></span> Datos de la solicitud</h2>
+        <span class="mute mono">RN-02 · RN-03</span>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span class="label">Tipo de préstamo</span>
+          <select class="select" [ngModel]="tipoId()" (ngModelChange)="onTipo($event)">
+            @for (t of tipos(); track t.idTipo) {
+              <option [value]="t.idTipo">{{ t.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="label">Empleado solicitante</span>
+          <select class="select" [ngModel]="empleadoId()" (ngModelChange)="empleadoId.set(+$event)">
+            @for (e of empleados(); track e.idEmpleado) {
+              <option [value]="e.idEmpleado">{{ e.nombres }} {{ e.apellidos }} — {{ e.cargo.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="field" style="grid-column:1/-1">
+          <span class="label">Monto solicitado</span>
+          <div class="row" style="gap:14px;flex-wrap:nowrap">
+            <input class="input mono" type="number" style="max-width:200px"
+                   aria-label="Monto solicitado en pesos"
+                   [ngModel]="monto()" (ngModelChange)="monto.set(+$event)" />
+            <input type="range" min="1000000" [max]="tipo?.montoMaximo ?? 20000000" step="500000"
+                   aria-label="Deslizador de monto solicitado"
+                   [ngModel]="monto()" (ngModelChange)="monto.set(+$event)" />
+          </div>
+          <span class="hint">
+            Máximo permitido para <strong>{{ tipo?.nombre }}</strong>:
+            <span class="mono">{{ money(tipo?.montoMaximo ?? 0) }}</span>
+          </span>
+          @if (excedeMonto) {
+            <span class="hint hint--err">El monto supera el máximo parametrizado (RN-02).</span>
+          }
+        </div>
+
+        <div class="field" style="grid-column:1/-1">
+          <span class="label">Plazo (meses)</span>
+          <div class="row" style="gap:14px;flex-wrap:nowrap">
+            <input class="input mono" type="number" style="max-width:200px"
+                   aria-label="Plazo en meses"
+                   [ngModel]="plazo()" (ngModelChange)="plazo.set(+$event)" />
+            <input type="range" min="6" [max]="tipo?.plazoMaximo ?? 36" step="1"
+                   aria-label="Deslizador de plazo en meses"
+                   [ngModel]="plazo()" (ngModelChange)="plazo.set(+$event)" />
+          </div>
+          <span class="hint">Máximo: <span class="mono">{{ tipo?.plazoMaximo ?? 0 }} meses</span></span>
+          @if (excedePlazo) {
+            <span class="hint hint--err">El plazo supera el máximo parametrizado (RN-02).</span>
+          }
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:20px">
+        El préstamo usa el <strong>sistema francés</strong> (cuota fija) con una tasa nominal anual de
+        <strong class="mono">{{ tipo?.tasaAnual ?? 0 }} %</strong>. La tabla de amortización se genera
+        automáticamente al guardar.
+      </div>
+    </section>
+
+    <!-- ============ SIMULACIÓN ============ -->
+    <aside class="stack">
+      <section class="glass glass--pad glass--line sim anim-in anim-2">
+        <div class="panel-title">
+          <h2><span class="dot"></span> Simulación en vivo</h2>
+          <span [class]="'badge badge--' + semaforo">
+            {{ semaforo === 'ok' ? 'Saludable' : semaforo === 'warn' ? 'Límite' : 'Supera el 35 %' }}
+          </span>
+        </div>
+
+        <p class="sim__label">Cuota mensual</p>
+        <p class="sim__cuota text-grad">{{ money(cuota) }}</p>
+
+        <div class="meter" style="margin-top:18px">
+          <div [class]="'meter__fill meter__fill--' + semaforo"
+               [style.width.%]="Math.min(pctSalario, 100)"></div>
+        </div>
+        <div class="row between" style="margin-top:9px">
+          <span class="mute mono">{{ pctSalario.toFixed(1) }} % del salario</span>
+          <span class="mute mono">límite 35 %</span>
+        </div>
+
+        <div [class]="'note ' + (semaforo === 'danger' ? 'note--warn' : 'note--ok')" style="margin-top:16px">
+          {{ mensajeSemaforo }}
+        </div>
+
+        <div class="resumen" style="margin-top:18px">
+          <div><span>Empleado</span><strong>{{ empleado?.nombres }} {{ empleado?.apellidos }}</strong></div>
+          <div><span>Salario</span><strong class="mono">{{ money(empleado?.salario ?? 0) }}</strong></div>
+          <div><span>Capacidad máxima</span><strong class="mono">{{ money(capacidad) }}</strong></div>
+          <div><span>Plazo</span><strong class="mono">{{ plazo() }} meses</strong></div>
+          <div><span>Tasa</span><strong class="mono">{{ tipo?.tasaAnual ?? 0 }} %</strong></div>
+          <div><span>Interés total</span><strong class="mono">{{ money(interesTotal) }}</strong></div>
+          <div><span>Total a pagar</span><strong class="mono text-grad">{{ money(totalPagar) }}</strong></div>
+        </div>
+
+        <button class="btn btn--primary btn--block" style="margin-top:20px"
+                (click)="solicitar()" [disabled]="excedeMonto || excedePlazo || semaforo === 'danger'">
+          ⚡ Solicitar y enviar a firma
+        </button>
+        <p class="mute" style="text-align:center;margin:12px 0 0">
+          Después deberán firmar el empleado y la gerente con código OTP.
+        </p>
+      </section>
+    </aside>
+  </div>
+</div>

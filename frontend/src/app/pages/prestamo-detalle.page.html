@@ -1,0 +1,179 @@
+@if (prestamo(); as p) {
+  <div class="page">
+    <div class="page-head anim-in">
+      <div>
+        <div class="kicker">Préstamo #{{ p.idPrestamo }} · {{ p.tipo.nombre }}</div>
+        <h1>
+          {{ p.empleado.nombres }} {{ p.empleado.apellidos }}
+          <span [class]="'badge ' + etiquetaEstado(p.estado).clase" style="vertical-align:middle">
+            {{ etiquetaEstado(p.estado).label }}
+          </span>
+        </h1>
+        <p>
+          Solicitado el {{ p.solicitadoEl }} · CC <span class="mono">{{ p.empleado.documento }}</span>
+          · {{ p.empleado.cargo.nombre }}
+        </p>
+      </div>
+      <div class="row">
+        <button class="btn btn--ghost" (click)="descargarPdf()">⤓ Descargar PDF</button>
+        <a class="btn btn--primary" routerLink="/firmar">✎ Firmar con código</a>
+      </div>
+    </div>
+
+    <div class="grid grid--side">
+      <!-- IZQUIERDA -->
+      <div class="stack">
+        <section class="glass glass--pad glass--line anim-in anim-1">
+          <div class="panel-title">
+            <h2><span class="dot"></span> Condiciones del crédito</h2>
+            <span class="mute mono">{{ p.libranza ? 'Por libranza' : 'Descuento directo' }}</span>
+          </div>
+
+          <div class="datos">
+            <div class="dato"><span>Monto solicitado</span><strong class="mono">{{ money(p.monto) }}</strong></div>
+            <div class="dato"><span>Plazo</span><strong>{{ p.plazoMeses }} meses</strong></div>
+            <div class="dato"><span>Tasa nominal anual</span><strong class="mono">{{ p.tasaAnual }} %</strong></div>
+            <div class="dato"><span>Cuota mensual</span><strong class="mono text-grad">{{ money(p.cuotaMensual) }}</strong></div>
+            <div class="dato"><span>Salario</span><strong class="mono">{{ money(p.empleado.salario) }}</strong></div>
+            <div class="dato"><span>Endeudamiento</span><strong class="mono">{{ ((p.cuotaMensual / p.empleado.salario) * 100).toFixed(1) }} %</strong></div>
+          </div>
+        </section>
+
+        <section class="glass glass--pad anim-in anim-2">
+          <div class="panel-title">
+            <h2><span class="dot" style="background:var(--neon-violet)"></span>
+              Tabla de amortización</h2>
+            <span class="mute mono">{{ cuotas().length }} cuotas · sistema francés</span>
+          </div>
+
+          <div class="table-wrap table-scroll">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Vencimiento</th>
+                  <th scope="col">Saldo inicial</th>
+                  <th scope="col">Interés</th>
+                  <th scope="col">Abono</th>
+                  <th scope="col">Cuota</th>
+                  <th scope="col">Saldo final</th>
+                  <th scope="col">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of cuotas(); track c.numero) {
+                  <tr>
+                    <td class="mono">{{ c.numero }}</td>
+                    <td class="mono">{{ c.fechaVencimiento }}</td>
+                    <td class="mono">{{ money(c.saldoInicial) }}</td>
+                    <td class="mono">{{ money(c.interes) }}</td>
+                    <td class="mono">{{ money(c.abono) }}</td>
+                    <td class="mono"><strong>{{ money(c.cuota) }}</strong></td>
+                    <td class="mono">{{ money(c.saldoFinal) }}</td>
+                    <td>
+                      <span [class]="'badge ' + (c.estado === 'pagado' ? 'badge--ok' : 'badge--grey')">
+                        {{ c.estado === 'pagado' ? 'Pagada' : 'Pendiente' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4" class="mono" style="color:var(--text-mute)">Totales</td>
+                  <td class="mono">{{ money(totalInteres) }}</td>
+                  <td class="mono"><strong class="text-grad">{{ money(totalAPagar) }}</strong></td>
+                  <td colspan="2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- DERECHA -->
+      <aside class="stack">
+        <section class="glass glass--pad glass--line anim-in anim-2">
+          <div class="panel-title">
+            <h2><span class="dot" style="background:var(--ok)"></span> Doble firma</h2>
+            <span [class]="'badge ' + (firmasDe(p) === 2 ? 'badge--ok' : 'badge--warn')">
+              {{ firmasDe(p) }}/2
+            </span>
+          </div>
+
+          @for (f of p.firmas; track f.idFirma) {
+            <div [class]="'sign-block' + (f.estado === 'firmada' ? ' sign-block--done' : '')" style="margin-bottom:12px">
+              <div class="sign-block__head">
+                <div class="row" style="gap:10px">
+                  <span class="avatar">{{ f.firmante === 'EMPLEADO' ? iniciales(p.empleado.nombres + ' ' + p.empleado.apellidos) : 'CG' }}</span>
+                  <span>
+                    <strong style="font-size:13.5px">
+                      {{ f.firmante === 'EMPLEADO' ? p.empleado.nombres + ' ' + p.empleado.apellidos : 'Carla Gómez · Gerente' }}
+                    </strong><br>
+                    <span class="mute mono">{{ f.firmadoEl ?? 'Sin firmar' }}</span>
+                  </span>
+                </div>
+                @if (f.estado === 'firmada') {
+                  <span class="badge badge--ok">Firmada</span>
+                } @else {
+                  <span class="badge badge--warn">Pendiente</span>
+                }
+              </div>
+
+              @if (f.estado !== 'firmada') {
+                <button class="btn btn--sm btn--block" (click)="firmar(p, f.firmante)">
+                  Enviar código por WhatsApp
+                </button>
+              }
+            </div>
+          }
+
+          @if (firmasDe(p) === 2) {
+            <div class="note note--ok" style="margin-top:6px">
+              ✅ Documento <strong>APROBADO</strong>: tienen las dos firmas (RN-08).
+            </div>
+          } @else {
+            <div class="note note--warn" style="margin-top:6px">
+              El préstamo se aprueba solo cuando firman <strong>el empleado</strong> y <strong>la gerente</strong>.
+            </div>
+          }
+
+          <a class="btn btn--primary btn--block" routerLink="/firmar" style="margin-top:14px">
+            Ir a la pantalla de firma
+          </a>
+        </section>
+
+        <section class="glass glass--pad anim-in anim-3">
+          <div class="panel-title">
+            <h2><span class="dot"></span> Resumen</h2>
+          </div>
+          <div class="resumen">
+            <div><span>Monto</span><strong class="mono">{{ money(p.monto) }}</strong></div>
+            <div><span>Interés total</span><strong class="mono">{{ money(totalInteres) }}</strong></div>
+            <div><span>Total a pagar</span><strong class="mono text-grad">{{ money(totalAPagar) }}</strong></div>
+            <div><span>Saldo actual</span><strong class="mono">{{ money(saldoActual) }}</strong></div>
+          </div>
+        </section>
+
+        <section class="glass glass--pad anim-in anim-4">
+          <div class="panel-title">
+            <h2><span class="dot" style="background:var(--info)"></span> Empleado</h2>
+          </div>
+          <div class="row" style="gap:12px">
+            <span class="avatar" style="width:48px;height:48px;font-size:16px">
+              {{ iniciales(p.empleado.nombres + ' ' + p.empleado.apellidos) }}
+            </span>
+            <span>
+              <strong>{{ p.empleado.nombres }} {{ p.empleado.apellidos }}</strong><br>
+              <span class="mute mono">{{ p.empleado.documento }} · {{ p.empleado.celular }}</span>
+            </span>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+} @else {
+  <div class="page">
+    <div class="glass skeleton" style="height:280px"></div>
+  </div>
+}

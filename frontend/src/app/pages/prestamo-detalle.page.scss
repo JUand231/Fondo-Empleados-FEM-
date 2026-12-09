@@ -1,0 +1,39 @@
+/* Detalle del préstamo: rejilla de datos y resumen */
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dato {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--glass-border);
+  transition: border-color 0.25s, transform 0.25s;
+}
+.dato:hover { border-color: var(--accent-line); transform: translateY(-1px); }
+
+.dato span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-mute);
+}
+.dato strong { font-size: 17px; font-family: var(--font-display); }
+
+/* .resumen: styles.scss (global) */
+
+.table-scroll { max-height: 460px; overflow: auto; }
+.table-scroll thead th { position: sticky; top: 0; z-index: 2; }
+
+@media (max-width: 1180px) {
+  .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .datos { grid-template-columns: minmax(0, 1fr); }
+}
