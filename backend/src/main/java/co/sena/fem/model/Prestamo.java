@@ -4,16 +4,6 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * RF-09 a RF-12: Préstamo de un afiliado al fondo.
- * RN-02: solo empleados activos y afiliados.
- * RN-04: monto y plazo no superan el tipo de préstamo.
- * RN-05: capacidad de endeudamiento ≤ 50% del salario.
- * RN-08: queda APROBADO solo con las DOS firmas.
- * RN-10: los préstamos NO se eliminan (historial).
- *
- * estado: solicitado → aprobado → en_pago → pagado
- */
 @Entity
 @Table(name = "prestamo")
 public class Prestamo {
@@ -36,20 +26,17 @@ public class Prestamo {
     @Column(name = "plazo_meses", nullable = false)
     private Integer plazoMeses;
 
-    // Tasa copiada del tipo al momento de solicitar (si luego cambia el
-    // parámetro, el préstamo conserva su tasa original)
     @Column(nullable = false, precision = 5, scale = 2)
     private BigDecimal tasa;
 
     @Column(name = "cuota_mensual", nullable = false, precision = 12, scale = 2)
     private BigDecimal cuotaMensual;
 
-    // RF-12: libranza → descuento por nómina (default TRUE)
     @Column(name = "descuenta_nomina", nullable = false)
     private Boolean descuentaNomina = true;
 
     @Column(nullable = false, length = 15)
-    private String estado = "solicitado";   // solicitado/aprobado/en_pago/pagado
+    private String estado = "solicitado";   
 
     @Column(name = "fecha_solicitud", nullable = false)
     private LocalDate fechaSolicitud;

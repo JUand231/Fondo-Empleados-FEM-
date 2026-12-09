@@ -3,11 +3,6 @@ package co.sena.fem.model;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
-/**
- * RF-08: Parametrización de los 4 tipos de préstamo
- * (Vehiculo, Libre, Educativo, Libranza) con su monto máximo,
- * plazo máximo y tasa de interés mensual.
- */
 @Entity
 @Table(name = "tipo_prestamo")
 public class TipoPrestamo {
@@ -25,7 +20,6 @@ public class TipoPrestamo {
     @Column(name = "plazo_max", nullable = false)
     private Integer plazoMax;
 
-    // Tasa mensual en % (ej. 1.20 = 1.2% mensual) — se usa en la RN-03/RN-04
     @Column(nullable = false, precision = 5, scale = 2)
     private BigDecimal tasa;
 

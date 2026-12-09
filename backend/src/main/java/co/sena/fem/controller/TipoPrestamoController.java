@@ -5,7 +5,6 @@ import co.sena.fem.service.TipoPrestamoService;
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
-/** RF-08: CRUD de parámetros de tipos de préstamo. */
 @RestController
 @RequestMapping("/api/tipos-prestamo")
 public class TipoPrestamoController {

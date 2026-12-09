@@ -4,11 +4,6 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * RF-06: Historial de aportes mensuales al fondo.
- * UNIQUE(id_afiliacion, periodo): un aporte por afiliado por mes.
- * Al registrar un aporte se incrementa afiliacion.saldo_ahorro.
- */
 @Entity
 @Table(name = "aporte")
 public class Aporte {
@@ -21,14 +16,12 @@ public class Aporte {
     @JoinColumn(name = "id_afiliacion", nullable = false)
     private Afiliacion afiliacion;
 
-    // Período en formato 'AAAA-MM' (ej. '2026-11') — UNIQUE con id_afiliacion
     @Column(nullable = false, length = 7)
     private String periodo;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal monto;
 
-    // Lo asigna el service al registrar (evita null en el INSERT)
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro;
 

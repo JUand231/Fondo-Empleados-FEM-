@@ -4,11 +4,6 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * RF-11: Plan de pagos (tabla de amortización) del préstamo.
- * Una fila por mes, generada con la fórmula francesa (RN-03).
- * UNIQUE(id_prestamo, numero): la cuota N solo existe una vez.
- */
 @Entity
 @Table(name = "plan_pago")
 public class PlanPago {
@@ -21,7 +16,6 @@ public class PlanPago {
     @JoinColumn(name = "id_prestamo", nullable = false)
     private Prestamo prestamo;
 
-    // 1..n (número de cuota dentro del plan)
     @Column(nullable = false)
     private Integer numero;
 
@@ -44,10 +38,10 @@ public class PlanPago {
     private BigDecimal saldoFinal;
 
     @Column(nullable = false, length = 10)
-    private String estado = "pendiente";   // pendiente / pagado
+    private String estado = "pendiente";  
 
     @Column(name = "fecha_pago")
-    private LocalDate fechaPago;           // NULL mientras no se pague
+    private LocalDate fechaPago;          
 
     public Integer getIdCuota() {
         return idCuota;

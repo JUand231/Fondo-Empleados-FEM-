@@ -4,11 +4,6 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * RF-05: Afiliación de un empleado al fondo.
- * UNIQUE(id_empleado): un empleado solo puede estar afiliado UNA vez.
- * saldo_ahorro se actualiza con cada aporte (RF-06).
- */
 @Entity
 @Table(name = "afiliacion")
 public class Afiliacion {
@@ -17,7 +12,6 @@ public class Afiliacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idAfiliacion;
 
-    // UNIQUE: un empleado = una afiliación (la restricción vive en la BD y en el service)
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_empleado", nullable = false, unique = true)
     private Empleado empleado;
@@ -28,7 +22,6 @@ public class Afiliacion {
     @Column(name = "aporte_mensual", nullable = false, precision = 12, scale = 2)
     private BigDecimal aporteMensual;
 
-    // Se incrementa con cada aporte registrado (RF-06)
     @Column(name = "saldo_ahorro", nullable = false, precision = 12, scale = 2)
     private BigDecimal saldoAhorro = BigDecimal.ZERO;
 

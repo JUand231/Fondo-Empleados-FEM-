@@ -15,12 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Sesión 3 — Solicitud de préstamos (RF-09 a RF-12).
  *
- * Reglas de negocio que viven AQUÍ:
- *   RN-02: solo empleados activos Y afiliados pueden solicitar.
- *   RN-03: la cuota sale de AmortizacionService (fórmula francesa).
- *   RN-04: monto y plazo no superan los parámetros del tipo.
- *   RN-05: aporte + cuotas ≤ 50% del salario (capacidad de endeudamiento).
- *   RN-10: los préstamos no se eliminan.
+ * Reglas de negocio que viven AQUÍ: RN-02: solo empleados activos Y afiliados
+ * pueden solicitar. RN-03: la cuota sale de AmortizacionService (fórmula
+ * francesa). RN-04: monto y plazo no superan los parámetros del tipo. RN-05:
+ * aporte + cuotas ≤ 50% del salario (capacidad de endeudamiento). RN-10: los
+ * préstamos no se eliminan.
  */
 @Service
 public class PrestamoService {
@@ -32,12 +31,8 @@ public class PrestamoService {
     private final AfiliacionRepository afiliacionRepository;
     private final AmortizacionService amortizacion;
 
-    public PrestamoService(PrestamoRepository prestamoRepository,
-                           PlanPagoRepository planPagoRepository,
-                           EmpleadoRepository empleadoRepository,
-                           TipoPrestamoRepository tipoRepository,
-                           AfiliacionRepository afiliacionRepository,
-                           AmortizacionService amortizacion) {
+    public PrestamoService(PrestamoRepository prestamoRepository, PlanPagoRepository planPagoRepository, EmpleadoRepository empleadoRepository,
+            TipoPrestamoRepository tipoRepository, AfiliacionRepository afiliacionRepository, AmortizacionService amortizacion) {
         this.prestamoRepository = prestamoRepository;
         this.planPagoRepository = planPagoRepository;
         this.empleadoRepository = empleadoRepository;
@@ -45,8 +40,6 @@ public class PrestamoService {
         this.afiliacionRepository = afiliacionRepository;
         this.amortizacion = amortizacion;
     }
-
-    // ───────────────────────── LECTURAS ─────────────────────────
 
     public List<Prestamo> listar() {
         return prestamoRepository.findAllByOrderByIdPrestamoDesc();
@@ -57,21 +50,22 @@ public class PrestamoService {
                 .orElseThrow(() -> new RuntimeException("Préstamo no encontrado: " + id));
     }
 
-    /** RF-11: tabla de amortización de un préstamo. */
+    /**
+     * RF-11: tabla de amortización de un préstamo.
+     */
     public List<PlanPago> obtenerPlanDePagos(Integer idPrestamo) {
         obtenerPorId(idPrestamo);   // valida que exista
         return planPagoRepository.findByPrestamoIdPrestamoOrderByNumero(idPrestamo);
     }
 
     // ───────────────────────── SIMULACIÓN (para el formulario) ─────────────────────────
-
     /**
-     * Simula un préstamo SIN guardarlo: calcula la cuota, el % del salario
-     * y si pasa las validaciones. El frontend lo llama mientras el usuario
-     * escribe (semáforo de endeudamiento).
+     * Simula un préstamo SIN guardarlo: calcula la cuota, el % del salario y si
+     * pasa las validaciones. El frontend lo llama mientras el usuario escribe
+     * (semáforo de endeudamiento).
      */
     public Map<String, Object> simular(Integer idEmpleado, Integer idTipo,
-                                       BigDecimal monto, Integer plazoMeses) {
+            BigDecimal monto, Integer plazoMeses) {
 
         Map<String, Object> respuesta = new LinkedHashMap<>();
         respuesta.put("cuotaMensual", null);
@@ -143,10 +137,9 @@ public class PrestamoService {
     }
 
     // ───────────────────────── SOLICITAR (RF-09) ─────────────────────────
-
     /**
-     * RF-09: solicita un préstamo → valida RN-02/03/04/05 →
-     * guarda en estado 'solicitado' y genera el plan de pagos (RF-11).
+     * RF-09: solicita un préstamo → valida RN-02/03/04/05 → guarda en estado
+     * 'solicitado' y genera el plan de pagos (RF-11).
      */
     @Transactional
     public Prestamo solicitar(Prestamo solicitud) {
@@ -165,7 +158,7 @@ public class PrestamoService {
         Afiliacion afiliacion = afiliacionRepository
                 .findByEmpleadoIdEmpleado(empleado.getIdEmpleado())
                 .orElseThrow(() -> new RuntimeException(
-                        "RN-02: el empleado no está afiliado al fondo"));
+                "RN-02: el empleado no está afiliado al fondo"));
         if (!Boolean.TRUE.equals(afiliacion.getActivo())) {
             throw new RuntimeException("RN-02: la afiliación del empleado está inactiva");
         }
@@ -216,8 +209,9 @@ public class PrestamoService {
     }
 
     // ───────────────────────── AUXILIARES ─────────────────────────
-
-    /** RN-04: monto y plazo no pueden superar el tipo de préstamo. */
+    /**
+     * RN-04: monto y plazo no pueden superar el tipo de préstamo.
+     */
     private void validarParametrosDelTipo(TipoPrestamo tipo, BigDecimal monto, Integer plazo) {
         if (monto == null || monto.signum() <= 0) {
             throw new RuntimeException("El monto debe ser mayor a cero");
@@ -235,7 +229,9 @@ public class PrestamoService {
         }
     }
 
-    /** RN-05: aporte mensual del afiliado (0 si no tiene). */
+    /**
+     * RN-05: aporte mensual del afiliado (0 si no tiene).
+     */
     private BigDecimal aporteMensual(Empleado empleado) {
         return afiliacionRepository.findByEmpleadoIdEmpleado(empleado.getIdEmpleado())
                 .map(Afiliacion::getAporteMensual)
@@ -243,8 +239,8 @@ public class PrestamoService {
     }
 
     /**
-     * RN-05: suma de cuotas de los préstamos vigentes que descuentan por nómina.
-     * Excluye los 'pagados' (ya no descuentan).
+     * RN-05: suma de cuotas de los préstamos vigentes que descuentan por
+     * nómina. Excluye los 'pagados' (ya no descuentan).
      */
     private BigDecimal cuotasExistentes(Empleado empleado) {
         List<Prestamo> vigentes = prestamoRepository
@@ -257,7 +253,9 @@ public class PrestamoService {
         return total;
     }
 
-    /** RF-11: crea las filas del plan con fecha de vencimiento mes a mes. */
+    /**
+     * RF-11: crea las filas del plan con fecha de vencimiento mes a mes.
+     */
     private void generarPlanDePagos(Prestamo prestamo) {
         List<AmortizacionService.Cuota> plan = amortizacion.generarPlan(
                 prestamo.getMonto(), prestamo.getTasa(), prestamo.getPlazoMeses());

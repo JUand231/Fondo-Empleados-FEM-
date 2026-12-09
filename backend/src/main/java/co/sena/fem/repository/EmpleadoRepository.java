@@ -12,6 +12,5 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Integer> {
 
     List<Empleado> findByActivoTrue();
 
-    List<Empleado> findByDocumentoContainingOrApellidosContainingIgnoreCase(
-            String documento, String apellidos);
+    List<Empleado> findByDocumentoContainingOrApellidosContainingIgnoreCase(String documento, String apellidos);
 }
