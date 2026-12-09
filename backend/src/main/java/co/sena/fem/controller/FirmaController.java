@@ -1,7 +1,9 @@
 package co.sena.fem.controller;
 
 import co.sena.fem.service.FirmaService;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -16,6 +18,10 @@ import org.springframework.web.bind.annotation.*;
 public class FirmaController {
 
     private final FirmaService service;
+
+    // Canal activo: 'simulado' o 'callmebot' (application.properties)
+    @Value("${fem.whatsapp.proveedor:simulado}")
+    private String proveedor;
 
     public FirmaController(FirmaService service) {
         this.service = service;
@@ -32,12 +38,20 @@ public class FirmaController {
 
         var firma = service.generarFirmaPrestamo(id, firmante, telefono);
 
-        return Map.of(
-                "idFirma", firma.getIdFirma(),
-                "firmante", firmante,
-                "estado", firma.getEstado(),
-                "enviadoEl", firma.getEnviadoEl().toString(),
-                "mensaje", "Codigo enviado por WhatsApp");
+        Map<String, Object> respuesta = new LinkedHashMap<>();
+        respuesta.put("idFirma", firma.getIdFirma());
+        respuesta.put("firmante", firmante);
+        respuesta.put("estado", firma.getEstado());
+        respuesta.put("enviadoEl", firma.getEnviadoEl().toString());
+        respuesta.put("mensaje", "Codigo enviado por WhatsApp");
+
+        // Modo simulado: el codigo se devuelve para mostrarlo en pantalla
+        // (el WhatsApp "llega" a la consola del servidor). En modo real
+        // (callmebot) esta clave NO existe: el codigo solo viaja al celular.
+        if ("simulado".equals(proveedor)) {
+            respuesta.put("codigoSimulado", firma.getCodigoOtp());
+        }
+        return respuesta;
     }
 
     @PostMapping("/api/prestamos/{id}/firmar")
