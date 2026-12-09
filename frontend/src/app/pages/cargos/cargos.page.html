@@ -6,39 +6,36 @@
       <h1>Cargos</h1>
       <p>Administra los cargos y el salario base de cada uno de ellos.</p>
     </div>
-    <div class="row">
-      <a class="btn btn-outline-secondary" routerLink="/empleados">Ver empleados</a>
-    </div>
+    <a class="btn btn-outline-secondary" routerLink="/empleados">Ver empleados</a>
   </div>
 
   <!-- ============ INDICADORES ============ -->
-  <div class="row g-3 anim-in anim-1">
-    <div class="col-sm-6">
-      <div class="stat">
+  <div class="kpi-grid anim-in anim-1">
+    <article class="kpi">
+      <div class="kpi__top">
+        <span class="kpi__label">Cargos registrados</span>
         <span class="icon-chip">💼</span>
-        <div class="stat__body">
-          <span class="stat__value">{{ cargos().length }}</span>
-          <span class="stat__label">Cargos registrados</span>
-        </div>
       </div>
-    </div>
-    <div class="col-sm-6">
-      <div class="stat">
+      <span class="kpi__value">{{ cargos().length }}</span>
+      <span class="kpi__meta">catálogo disponible para los empleados</span>
+    </article>
+
+    <article class="kpi kpi--ok">
+      <div class="kpi__top">
+        <span class="kpi__label">Salario base promedio</span>
         <span class="icon-chip icon-chip--ok">$</span>
-        <div class="stat__body">
-          <span class="stat__value stat__value--ok">
-            {{ salarioPromedio() | currency: 'COP': 'symbol': '1.0-0' }}
-          </span>
-          <span class="stat__label">Salario base promedio</span>
-        </div>
       </div>
-    </div>
+      <span class="kpi__value kpi__value--sm">
+        {{ salarioPromedio() | currency: 'COP': 'symbol': '1.0-0' }}
+      </span>
+      <span class="kpi__meta">base para afiliación y capacidad de endeudamiento</span>
+    </article>
   </div>
 
   <div class="row g-3">
     <!-- ============ Formulario (crear / editar) ============ -->
     <div class="col-lg-4">
-      <div class="panel anim-in anim-2">
+      <section class="panel anim-in anim-2">
         <div class="panel-title">
           <h2><span class="dot"></span>{{ editandoId() ? 'Editar cargo' : 'Nuevo cargo' }}</h2>
           <span class="icon-chip">{{ editandoId() ? '✎' : '＋' }}</span>
@@ -57,7 +54,7 @@
               (input)="setNombre($any($event.target).value)"
             />
             @if (errorDe('nombre'); as error) {
-              <div class="invalid-feedback">{{ error }}</div>
+              <div class="invalid-feedback" style="display: block">{{ error }}</div>
             }
           </div>
 
@@ -75,7 +72,7 @@
               (input)="setSalario($any($event.target).value)"
             />
             @if (errorDe('salario'); as error) {
-              <div class="invalid-feedback">{{ error }}</div>
+              <div class="invalid-feedback" style="display: block">{{ error }}</div>
             }
           </div>
 
@@ -92,12 +89,12 @@
             </button>
           </div>
         </form>
-      </div>
+      </section>
     </div>
 
     <!-- ============ Listado ============ -->
     <div class="col-lg-8">
-      <div class="panel anim-in anim-3">
+      <section class="panel panel--flush anim-in anim-3">
         <div class="panel-title">
           <h2><span class="dot"></span>Cargos registrados</h2>
           <span class="mute mono">{{ cargos().length }} en total</span>
@@ -134,8 +131,9 @@
                 <tr>
                   <td colspan="3">
                     <div class="empty">
-                      <span class="icon-chip">⏳</span>
-                      <p style="margin: 0">Cargando cargos…</p>
+                      <span class="icon-chip">💼</span>
+                      <h3>Sin cargos registrados</h3>
+                      <p>Crea el primero desde el formulario de la izquierda (RF-02).</p>
                     </div>
                   </td>
                 </tr>
@@ -143,7 +141,7 @@
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </div>

@@ -1,0 +1,33 @@
+/* Dashboard: el héroe y sus accesos viven en styles.css (§10) */
+
+/* Resumen a la derecha del héroe */
+.hero__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(4px);
+  min-width: 210px;
+}
+.hero__aside-value {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.hero__aside-label {
+  font-size: 12.5px;
+  opacity: 0.9;
+}
+.hero__aside-link {
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,33 @@
+/* Simulador: la columna del resultado se queda pegada al hacer scroll */
+.simulador {
+  position: sticky;
+  top: 92px;
+}
+
+.resultado-cuota {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f4f1ff, #ffffff 70%);
+  border: 1px solid var(--accent-line);
+}
+.resultado-cuota__valor {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--accent-ink);
+  line-height: 1.1;
+}
+
+/* chips de color según la capacidad */
+.chip--ok { background: var(--ok-soft); border-color: var(--ok-line); color: #0e8a66; }
+.chip--warn { background: var(--warn-soft); border-color: var(--warn-line); color: #96641a; }
+.chip--danger { background: var(--danger-soft); border-color: var(--danger-line); color: #c33a52; }
+
+@media (max-width: 1024px) {
+  .simulador { position: static; }
+}

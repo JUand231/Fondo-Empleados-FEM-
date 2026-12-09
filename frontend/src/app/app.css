@@ -4,3 +4,9 @@
 .text-violeta {
   color: #6c5ce7;
 }
+
+/* Menú lateral: separa los grupos sin ruido */
+.nav__group + .nav__group {
+  padding-top: 4px;
+  border-top: 1px solid #f1f1f6;
+}

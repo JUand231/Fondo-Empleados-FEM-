@@ -1,0 +1,256 @@
+<div class="page">
+  <!-- ============ ENCABEZADO ============ -->
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">RF-09 · RF-10 — Simulador en vivo</div>
+      <h1>Nueva solicitud de préstamo</h1>
+      <p>
+        La cuota y la capacidad de endeudamiento las calcula el backend
+        (RN-03, RN-04 y RN-05) mientras llenas el formulario.
+      </p>
+    </div>
+    <a class="btn btn-ghost-link" routerLink="/prestamos">← Volver a la cartera</a>
+  </div>
+
+  <!-- ============ AVISO SIN CONEXIÓN ============ -->
+  @if (sinBackend()) {
+    <div class="banner anim-in">
+      <span class="icon-chip icon-chip--warn">!</span>
+      <div>
+        <strong>Backend sin conexión</strong>
+        Sin API no hay simulación: el cálculo de la cuota vive en
+        <span class="mono">PrestamoService</span> (no se duplica en el navegador).
+        Arranca Spring Boot en http://localhost:8080.
+      </div>
+    </div>
+  }
+
+  <div class="row g-3">
+    <!-- ============ FORMULARIO ============ -->
+    <div class="col-lg-7">
+      <section class="panel anim-in anim-1">
+        <div class="panel-title">
+          <h2><span class="dot"></span>Datos de la solicitud</h2>
+          <span class="section-title">RF-09</span>
+        </div>
+
+        <form (submit)="$event.preventDefault(); solicitar()" novalidate>
+          <div class="row g-3">
+            <!-- Empleado -->
+            <div class="col-md-6">
+              <label class="form-label" for="empleado">Empleado *</label>
+              <select
+                id="empleado"
+                class="form-select"
+                [class.is-invalid]="intentado() && !empleadoId()"
+                [value]="empleadoId() ?? ''"
+                (change)="setEmpleado($any($event.target).value)"
+              >
+                <option value="">— Selecciona un empleado —</option>
+                @for (e of empleados(); track e.idEmpleado) {
+                  <option [value]="e.idEmpleado">
+                    {{ e.nombres }} {{ e.apellidos }}
+                  </option>
+                }
+              </select>
+              @if (intentado() && !empleadoId()) {
+                <div class="invalid-feedback" style="display: block">Selecciona el empleado.</div>
+              } @else if (empleadoActual(); as empleado) {
+                <div class="mute" style="margin-top: 6px">
+                  Salario {{ empleado.salario | currency: 'COP': 'symbol': '1.0-0' }} ·
+                  cargo {{ empleado.cargo?.nombre ?? '—' }}
+                </div>
+              }
+            </div>
+
+            <!-- Tipo de préstamo -->
+            <div class="col-md-6">
+              <label class="form-label" for="tipo">Tipo de préstamo *</label>
+              <select
+                id="tipo"
+                class="form-select"
+                [class.is-invalid]="intentado() && !tipoId()"
+                [value]="tipoId() ?? ''"
+                (change)="setTipo($any($event.target).value)"
+              >
+                <option value="">— Selecciona el tipo —</option>
+                @for (t of tipos(); track t.idTipo) {
+                  <option [value]="t.idTipo">{{ t.nombre }}</option>
+                }
+              </select>
+              @if (intentado() && !tipoId()) {
+                <div class="invalid-feedback" style="display: block">Selecciona el tipo.</div>
+              } @else if (tipoActual(); as tipo) {
+                <div class="mute" style="margin-top: 6px">
+                  Máximo {{ tipo.montoMax | currency: 'COP': 'symbol': '1.0-0' }} ·
+                  hasta {{ tipo.plazoMax }} meses · {{ tipo.tasa }} % mensual
+                </div>
+              }
+            </div>
+
+            <!-- Monto -->
+            <div class="col-md-6">
+              <label class="form-label" for="monto">Monto solicitado *</label>
+              <input
+                id="monto"
+                type="number"
+                class="form-control"
+                min="0"
+                step="100000"
+                placeholder="8000000"
+                [class.is-invalid]="montoExcede()"
+                [value]="monto() || ''"
+                (input)="setMonto($any($event.target).value)"
+              />
+              @if (montoExcede()) {
+                <div class="invalid-feedback" style="display: block">
+                  RN-04: el monto supera el máximo del tipo seleccionado.
+                </div>
+              }
+            </div>
+
+            <!-- Plazo -->
+            <div class="col-md-6">
+              <label class="form-label" for="plazo">Plazo (meses) *</label>
+              <input
+                id="plazo"
+                type="number"
+                class="form-control"
+                min="1"
+                max="120"
+                [class.is-invalid]="plazoExcede()"
+                [value]="plazo()"
+                (input)="setPlazo($any($event.target).value)"
+              />
+              @if (plazoExcede()) {
+                <div class="invalid-feedback" style="display: block">
+                  RN-04: el plazo supera el máximo del tipo seleccionado.
+                </div>
+              }
+            </div>
+
+            <!-- Libranza -->
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="libranza"
+                  [checked]="descuentaNomina()"
+                  (change)="setDescuentaNomina($any($event.target).checked)"
+                />
+                <label class="form-check-label" for="libranza">
+                  Descontar la cuota por nómina (libranza · RF-12)
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="note" style="margin-top: 16px">
+            <strong>Reglas que valida el backend al solicitar:</strong>
+            RN-02 (empleado activo y afiliado) · RN-04 (límites del tipo) ·
+            RN-05 (aporte + cuotas ≤ 50 % del salario).
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a class="btn btn-outline-secondary" routerLink="/prestamos">Cancelar</a>
+            <button type="submit" class="btn btn-primary btn-lg" [disabled]="!viable()">
+              Solicitar préstamo
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- ============ RESULTADO ============ -->
+    <div class="col-lg-5">
+      <div class="simulador">
+        <section class="panel anim-in anim-2">
+          <div class="panel-title">
+            <h2><span class="dot"></span>Resultado</h2>
+            <span class="section-title">RN-03</span>
+          </div>
+
+          @if (sinSimulacion()) {
+            <div class="note note--warn">
+              No hay conexión con <span class="mono">GET /api/prestamos/simular</span>.
+              Arranca el backend para calcular la cuota.
+            </div>
+          } @else if (simulando()) {
+            <p class="mute" style="margin: 0">Calculando la cuota…</p>
+          } @else if (!simulacion()) {
+            <div class="empty" style="padding: 34px 16px">
+              <span class="icon-chip">◔</span>
+              <h3>Completa el formulario</h3>
+              <p>Al elegir empleado, tipo, monto y plazo aparecerá aquí la cuota mensual.</p>
+            </div>
+          } @else {
+            <!-- Cuota mensual -->
+            <div class="resultado-cuota">
+              <span class="section-title">Cuota mensual</span>
+              <span class="resultado-cuota__valor mono">
+                {{ simulacion()?.cuotaMensual | currency: 'COP': 'symbol': '1.0-0' }}
+              </span>
+            </div>
+
+            <div class="kv">
+              <div class="kv__row">
+                <span class="kv__k">Monto solicitado</span>
+                <span class="kv__v">{{ monto() | currency: 'COP': 'symbol': '1.0-0' }}</span>
+              </div>
+              <div class="kv__row">
+                <span class="kv__k">Plazo</span>
+                <span class="kv__v">{{ plazo() }} meses</span>
+              </div>
+              <div class="kv__row">
+                <span class="kv__k">Total a pagar</span>
+                <span class="kv__v">{{ totalPagar() | currency: 'COP': 'symbol': '1.0-0' }}</span>
+              </div>
+              <div class="kv__row">
+                <span class="kv__k">Interés total</span>
+                <span class="kv__v">{{ interesTotal() | currency: 'COP': 'symbol': '1.0-0' }}</span>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- Capacidad de endeudamiento (RN-05) -->
+            <div class="row-between" style="margin-bottom: 8px">
+              <span class="section-title">Capacidad de endeudamiento</span>
+              <span class="chip chip--mono" [ngClass]="'chip--' + nivelCapacidad()">
+                {{ simulacion()?.porcentajeSalario }} % del salario
+              </span>
+            </div>
+            <div class="meter-wrap">
+              <div class="meter">
+                <div
+                  class="meter__fill"
+                  [class.meter__fill--ok]="nivelCapacidad() === 'ok'"
+                  [class.meter__fill--warn]="nivelCapacidad() === 'warn'"
+                  [class.meter__fill--danger]="nivelCapacidad() === 'danger'"
+                  [style.width.%]="anchoCapacidad()"
+                ></div>
+              </div>
+              <span class="meter-limit" style="left: 50%"></span>
+            </div>
+            <div class="meter-legend">
+              <span>Compromiso actual</span>
+              <span>Tope RN-05: <strong>50 %</strong></span>
+            </div>
+
+            <!-- Mensaje de la regla de negocio -->
+            @if (viable()) {
+              <div class="note note--ok" style="margin-top: 14px">
+                {{ simulacion()?.mensaje }}
+              </div>
+            } @else {
+              <div class="note note--danger" style="margin-top: 14px">
+                {{ simulacion()?.mensaje }}
+              </div>
+            }
+          }
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

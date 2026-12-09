@@ -1,0 +1,312 @@
+<div class="page">
+  <!-- ============ ENCABEZADO ============ -->
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">RF-11 · RF-17 a RF-20 — Documento del préstamo</div>
+      <h1>{{ titulo() }}</h1>
+      <p>Datos del crédito, tabla de amortización y firma digital del pagaré.</p>
+    </div>
+    <div class="row" style="gap: 8px">
+      <button type="button" class="btn btn-outline-secondary" (click)="descargarPdf()">
+        ↓ Descargar PDF
+      </button>
+      <a class="btn btn-ghost-link" routerLink="/prestamos">← Cartera</a>
+    </div>
+  </div>
+
+  <!-- ============ AVISO SIN CONEXIÓN ============ -->
+  @if (sinBackend()) {
+    <div class="banner anim-in">
+      <span class="icon-chip icon-chip--warn">!</span>
+      <div>
+        <strong>Backend sin conexión</strong>
+        No se pudo leer el préstamo ni su plan de pagos. Arranca Spring Boot en
+        http://localhost:8080.
+      </div>
+    </div>
+  }
+
+  @if (cargando() && !prestamo()) {
+    <!-- ============ CARGANDO ============ -->
+    <section class="panel anim-in">
+      <p class="mute" style="margin: 0">Cargando el préstamo y su plan de pagos…</p>
+    </section>
+  } @else if (!prestamo()) {
+    <!-- ============ NO ENCONTRADO ============ -->
+    <section class="panel anim-in">
+      <div class="empty">
+        <span class="icon-chip">◔</span>
+        <h3>Préstamo no encontrado</h3>
+        <p>Verifica el identificador o vuelve a la cartera.</p>
+        <a class="btn btn-sm btn-primary" routerLink="/prestamos">Volver a la cartera</a>
+      </div>
+    </section>
+  } @else if (prestamo(); as p) {
+    <!-- ============ APROBADO (RN-08) ============ -->
+    @if (aprobado()) {
+      <div class="banner banner--info anim-in" style="border-color: var(--ok-line); background: var(--ok-soft); color: #0c6f53">
+        <span class="icon-chip icon-chip--ok">✓</span>
+        <div>
+          <strong style="color: #0a5c45">Préstamo aprobado con las dos firmas</strong>
+          RN-08: empleado y gerente firmaron con código OTP. Ya puede entrar a la nómina (RN-09).
+        </div>
+      </div>
+    }
+
+    <div class="row g-3">
+      <!-- ============ DATOS ============ -->
+      <div class="col-lg-7">
+        <section class="panel anim-in anim-1">
+          <div class="panel-title">
+            <h2><span class="dot"></span>Datos del préstamo</h2>
+            <span
+              class="badge-estado"
+              [ngClass]="'badge-estado--' + p.estado"
+            >
+              {{ p.estado === 'en_pago' ? 'En pago' : p.estado }}
+            </span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="kv">
+                <div class="kv__row">
+                  <span class="kv__k">Empleado</span>
+                  <span class="kv__v kv__v--text">{{ p.empleado.nombres }} {{ p.empleado.apellidos }}</span>
+                </div>
+                <div class="kv__row">
+                  <span class="kv__k">Documento</span>
+                  <span class="kv__v">CC {{ p.empleado.documento }}</span>
+                </div>
+                <div class="kv__row">
+                  <span class="kv__k">Cargo</span>
+                  <span class="kv__v kv__v--text">{{ p.empleado.cargo?.nombre ?? '—' }}</span>
+                </div>
+                <div class="kv__row">
+                  <span class="kv__k">Salario</span>
+                  <span class="kv__v">{{ p.empleado.salario | currency: 'COP': 'symbol': '1.0-0' }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="kv">
+                <div class="kv__row">
+                  <span class="kv__k">Tipo</span>
+                  <span class="kv__v kv__v--text">{{ p.tipo.nombre }}</span>
+                </div>
+                <div class="kv__row">
+                  <span class="kv__k">Monto</span>
+                  <span class="kv__v">{{ p.monto | currency: 'COP': 'symbol': '1.0-0' }}</span>
+                </div>
+                <div class="kv__row">
+                  <span class="kv__k">Tasa mensual</span>
+                  <span class="kv__v">{{ p.tasa }} %</span>
+                </div>
+                <div class="kv__row">
+                  <span class="kv__k">Plazo</span>
+                  <span class="kv__v">{{ p.plazoMeses }} meses</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="kv">
+                <div class="kv__row">
+                  <span class="kv__k">Cuota mensual</span>
+                  <span class="kv__v" style="color: var(--accent-ink)">
+                    {{ p.cuotaMensual | currency: 'COP': 'symbol': '1.0-0' }}
+                  </span>
+                </div>
+                <div class="kv__row">
+                  <span class="kv__k">Fecha de solicitud</span>
+                  <span class="kv__v">{{ p.fechaSolicitud | date: 'dd/MM/yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="kv">
+                <div class="kv__row">
+                  <span class="kv__k">Descuento por nómina</span>
+                  <span class="kv__v kv__v--text">
+                    {{ p.descuentaNomina ? 'Sí · libranza (RF-12)' : 'No' }}
+                  </span>
+                </div>
+                <div class="kv__row">
+                  <span class="kv__k">Avance de firmas</span>
+                  <span class="kv__v">
+                    <span class="firmas-chip" [class.firmas-chip--ok]="contador() === 2">
+                      {{ contador() }}/2
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ FIRMAS ============ -->
+      <div class="col-lg-5">
+        <section class="panel anim-in anim-2" style="height: 100%">
+          <div class="panel-title">
+            <h2><span class="dot dot--warn"></span>Firma digital</h2>
+            <span class="section-title">Doble firma</span>
+          </div>
+
+          <!-- Empleado -->
+          <div class="firma" [class.firma--firmado]="firmo('empleado')" style="margin-bottom: 12px">
+            <div class="firma__head">
+              <span class="avatar avatar--lg">{{ p.empleado.nombres?.charAt(0) }}{{ p.empleado.apellidos?.charAt(0) }}</span>
+              <span class="firma__who">
+                <strong>Firma del empleado</strong>
+                <span>{{ p.empleado.nombres }} {{ p.empleado.apellidos }}</span>
+              </span>
+              <span
+                class="badge-estado"
+                style="margin-left: auto"
+                [ngClass]="firmo('empleado') ? 'badge-firmado' : 'badge-pendiente'"
+              >
+                {{ firmo('empleado') ? 'Firmado' : 'Pendiente' }}
+              </span>
+            </div>
+
+            @if (firmo('empleado')) {
+              <div class="firma__state">Firmado el <strong>{{ fechaDe('empleado') }}</strong></div>
+            } @else {
+              <button type="button" class="btn btn-primary btn-block" (click)="firmar('empleado')">
+                Enviar código por WhatsApp
+              </button>
+              <span class="mute">6 dígitos · vigencia 10 minutos · 3 intentos (RN-06 / RN-11)</span>
+            }
+          </div>
+
+          <!-- Gerente -->
+          <div class="firma" [class.firma--firmado]="firmo('gerente')">
+            <div class="firma__head">
+              <span class="avatar avatar--lg">G</span>
+              <span class="firma__who">
+                <strong>Firma de la gerente</strong>
+                <span>Gerencia del Fondo</span>
+              </span>
+              <span
+                class="badge-estado"
+                style="margin-left: auto"
+                [ngClass]="firmo('gerente') ? 'badge-firmado' : 'badge-pendiente'"
+              >
+                {{ firmo('gerente') ? 'Firmado' : 'Pendiente' }}
+              </span>
+            </div>
+
+            @if (firmo('gerente')) {
+              <div class="firma__state">Firmado el <strong>{{ fechaDe('gerente') }}</strong></div>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-block"
+                [disabled]="!firmo('empleado')"
+                (click)="firmar('gerente')"
+              >
+                Enviar código por WhatsApp
+              </button>
+              <span class="mute">
+                @if (firmo('empleado')) {
+                  Falta esta firma para aprobar el préstamo (RN-08).
+                } @else {
+                  Se habilita cuando el empleado haya firmado.
+                }
+              </span>
+            }
+          </div>
+
+          <div class="note" style="margin-top: 14px">
+            El código se genera con <span class="mono">SecureRandom</span>, se envía por
+            WhatsApp y solo puede usarse una vez.
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ PLAN DE PAGOS ============ -->
+    <section class="panel panel--flush anim-in anim-3">
+      <div class="panel-title">
+        <h2><span class="dot"></span>Plan de pagos</h2>
+        <span class="section-title">RF-11 · amortización francesa</span>
+      </div>
+
+      <div style="padding: 0 1.35rem 14px">
+        <div class="row-between" style="margin-bottom: 8px">
+          <span class="mute">
+            {{ cuotasPagadas() }} de {{ plan().length }} cuotas pagadas
+          </span>
+          <strong class="mono">{{ porcentajePagado() }} %</strong>
+        </div>
+        <div class="progress-line"><span [style.width.%]="porcentajePagado()"></span></div>
+      </div>
+
+      @if (plan().length === 0) {
+        <div class="empty" style="padding: 30px 16px">
+          <span class="icon-chip">▤</span>
+          <h3>Sin plan de pagos</h3>
+          <p>
+            @if (cargando()) {
+              Generando la tabla de amortización…
+            } @else {
+              El backend genera una fila por mes al crear el préstamo (RF-11).
+            }
+          </p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Vencimiento</th>
+                <th scope="col" class="num">Saldo inicial</th>
+                <th scope="col" class="num">Interés</th>
+                <th scope="col" class="num">Abono</th>
+                <th scope="col" class="num">Cuota</th>
+                <th scope="col" class="num">Saldo final</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of plan(); track f.idCuota ?? f.numero) {
+                <tr>
+                  <td class="mono">{{ f.numero }}</td>
+                  <td class="mono">{{ f.fechaVencimiento | date: 'dd/MM/yyyy' }}</td>
+                  <td class="num mono">{{ f.saldoInicial | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                  <td class="num mono">{{ f.interes | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                  <td class="num mono">{{ f.abono | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                  <td class="num cell-main mono">{{ f.cuota | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                  <td class="num mono">{{ f.saldoFinal | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                  <td>
+                    <span
+                      class="badge-estado"
+                      [ngClass]="f.estado === 'pagado' ? 'badge-firmado' : 'badge-pendiente'"
+                    >
+                      {{ f.estado === 'pagado' ? 'Pagada' : 'Pendiente' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">Totales</td>
+                <td class="num mono">{{ totalInteres() | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                <td class="num mono">{{ totalAbono() | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                <td class="num mono">{{ totalCuota() | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                <td colspan="2" class="mute">interés total pagado al fondo</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>
