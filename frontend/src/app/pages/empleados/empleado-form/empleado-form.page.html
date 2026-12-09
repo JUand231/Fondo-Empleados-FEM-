@@ -1,18 +1,25 @@
-<div class="page-head">
+<div class="page-head anim-in">
   <div>
+    <div class="kicker">
+      @if (editandoId()) {
+        Edición · RF-03
+      } @else {
+        Nuevo registro · RF-01
+      }
+    </div>
     <h1>{{ editandoId() ? 'Editar empleado' : 'Nuevo empleado' }}</h1>
     <p>
       @if (editandoId()) {
-        RF-03 — actualiza los datos del empleado.
+        Actualiza los datos del empleado.
       } @else {
-        RF-01 — registra un empleado con su cargo (RF-02).
+        Registra un empleado con su cargo (RF-02).
       }
     </p>
   </div>
   <a class="btn btn-outline-secondary" routerLink="/empleados">← Volver al listado</a>
 </div>
 
-<div class="panel" style="max-width: 900px">
+<div class="panel anim-in anim-1" style="max-width: 900px">
   <form (submit)="$event.preventDefault(); guardar()" novalidate>
     <div class="row g-3">
       <!-- Documento -->

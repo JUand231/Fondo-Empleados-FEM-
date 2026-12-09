@@ -1,71 +1,520 @@
-/* Estilos globales del proyecto FEM (Bootstrap 5 + acento violeta suave) */
+/* =========================================================
+   FEM · DESIGN SYSTEM · "Light Minimal · Violeta suave"
+   ---------------------------------------------------------
+   Portado del frontend anterior y adaptado para convivir
+   con Bootstrap 5: los tokens de Bootstrap se ajustan en
+   :root y los componentes propios van en clases propias
+   (.panel, .page-head, .kicker, .avatar, …).
+   1. Tokens          5. Tablas y badges
+   2. Base / fondo    6. Formularios
+   3. Tipografía      7. Utilidades y animaciones
+   4. Superficies     8. Navbar y SweetAlert2
+   ========================================================= */
 
+/* ---------- 1. TOKENS ---------- */
 :root {
-  --fem-violeta: #6c5ce7;
-  --fem-fondo: #f5f5f8;
+  /* fondo y superficies */
+  --bg-0: #f5f5f8;
+  --bg-1: #ffffff;
+  --bg-2: #fafafc;
+
+  --glass: #ffffff;
+  --glass-border: #e8e8ef;
+  --glass-border-hot: #cfc9f7;
+
+  /* acento: violeta suave */
+  --accent: #6c5ce7;
+  --accent-hover: #5a4ad4;
+  --accent-soft: #f2efff;
+  --accent-line: #ded8ff;
+  --grad-brand: linear-gradient(120deg, #7a6bf0, #6c5ce7);
+
+  /* estados */
+  --ok: #12a97b;
+  --warn: #b7791f;
+  --danger: #d6455e;
+
+  /* texto */
+  --text: #17171d;
+  --text-dim: #56566a;
+  --text-mute: #6e6e80;
+
+  /* tipografía */
+  --font-display: 'Inter', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+  /* medidas */
+  --radius: 16px;
+  --radius-sm: 10px;
+
+  /* sombras suaves */
+  --shadow-sm: 0 1px 2px rgba(17, 17, 26, 0.05);
+  --shadow: 0 1px 3px rgba(17, 17, 26, 0.06), 0 10px 28px rgba(17, 17, 26, 0.05);
+  --shadow-lg: 0 2px 6px rgba(17, 17, 26, 0.07), 0 24px 48px rgba(17, 17, 26, 0.09);
+
+  color-scheme: light;
+
+  /* --- variables globales de Bootstrap 5 --- */
+  --bs-body-font-family: var(--font-body);
+  --bs-body-font-size: 14.5px;
+  --bs-body-color: var(--text);
+  --bs-emphasis-color: var(--text);
+  --bs-secondary-color: var(--text-mute);
+  --bs-border-color: var(--glass-border);
+  --bs-border-radius: 12px;
+  --bs-border-radius-sm: 9px;
+  --bs-border-radius-lg: 16px;
+  --bs-link-color: var(--accent);
+  --bs-link-hover-color: var(--accent-hover);
 }
+
+/* ---------- 2. BASE / FONDO ---------- */
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
 
 body {
-  background-color: var(--fem-fondo);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  font-family: var(--font-body);
+  background:
+    radial-gradient(1100px 460px at 88% -12%, #efebff 0%, rgba(239, 235, 255, 0) 62%),
+    var(--bg-0);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* El acento violeta en botones primarios y enlaces */
+::selection { background: #ded8ff; color: #241f52; }
+
+/* scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #d8d8e3;
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: #bfbfd0; background-clip: content-box; }
+
+/* ---------- 3. TIPOGRAFÍA ---------- */
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  color: var(--text);
+}
+
+h1 { font-size: 27px; }
+h2 { font-size: 20px; }
+h3 { font-size: 16.5px; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.mute { color: var(--text-mute); font-size: 13px; }
+
+/* ---------- 4. SUPERFICIES ---------- */
+.panel {
+  position: relative;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+}
+
+/* título dentro del panel, con punto de acento */
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.panel-title h2 { display: flex; align-items: center; gap: 9px; font-size: 16.5px; }
+
+.dot {
+  width: 7px; height: 7px; border-radius: 99px;
+  background: var(--accent);
+  opacity: 0.75;
+  flex: none;
+}
+
+/* Cabecera de pantalla: kicker + título + acciones a la derecha */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 1.35rem;
+}
+
+.page-head .kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.page-head .kicker::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--accent-line);
+}
+
+.page-head h1 {
+  font-size: 27px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.022em;
+}
+
+.page-head p {
+  margin: 6px 0 0;
+  color: var(--text-mute);
+  font-size: 14px;
+}
+
+/* ---------- 5. TABLAS Y BADGES ---------- */
+.table { --bs-table-bg: transparent; --bs-table-border-color: #f1f1f5; }
+
+.table > thead > tr > th {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 12px 9px;
+  white-space: nowrap;
+}
+
+.table > tbody > tr > td {
+  padding: 13px 9px;
+  color: var(--text-dim);
+  border-bottom: 1px solid #f1f1f5;
+  vertical-align: middle;
+}
+
+/* documento y celular en mono, un poco más compactos */
+.table td.mono { font-size: 13px; letter-spacing: -0.02em; }
+
+.table tbody tr { transition: background 0.18s; }
+.table tbody tr:hover { background: #faf9ff; }
+.table tbody tr:last-child > td { border-bottom: none; }
+.table td strong, .table .cell-main { color: var(--text); font-weight: 600; }
+
+/* Badges de estado activo/inactivo */
+.badge-activo,
+.badge-inactivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge-activo::before,
+.badge-inactivo::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.85;
+}
+.badge-activo { background: #eefaf6; color: #0e8a66; border-color: #cfefe4; }
+.badge-inactivo { background: #fdf1f3; color: #c33a52; border-color: #f6d3d9; }
+
+/* avatar con iniciales */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(140deg, #efebff, #e3ddff);
+  border: 1px solid #ddd6ff;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #5a4ad4;
+  flex: none;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* celda con avatar: icono + nombre en la misma línea */
+.cell-with-avatar { white-space: nowrap; }
+
+/* acciones: los dos botones siempre en la misma línea */
+.cell-actions { white-space: nowrap; }
+
+/* salario un poco más compacto */
+.table td.num { font-size: 13.5px; }
+
+/* ---------- 6. FORMULARIOS ---------- */
+.form-label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+  border-radius: var(--radius-sm);
+  border-color: var(--glass-border);
+  padding: 10px 14px;
+  font-size: 14.5px;
+  background-color: #ffffff;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.form-control::placeholder { color: #a9a9b8; }
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.13);
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236c5ce7' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.form-control.is-invalid {
+  border-color: var(--danger);
+  background-image: none;
+}
+.form-select.is-invalid { border-color: var(--danger); }
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(214, 69, 94, 0.15);
+}
+
+.invalid-feedback { color: var(--danger); font-size: 12.5px; font-weight: 500; }
+
+/* buscador con lupa */
+.search { position: relative; display: flex; align-items: center; }
+.search .form-control { padding-left: 40px; }
+.search::before {
+  content: '';
+  position: absolute;
+  left: 14px; top: 50%;
+  width: 13px; height: 13px;
+  transform: translateY(-50%);
+  border: 1.8px solid #9d9db0;
+  border-radius: 99px;
+  z-index: 1;
+}
+.search::after {
+  content: '';
+  position: absolute;
+  left: 25px; top: calc(50% + 6px);
+  width: 7px; height: 1.8px;
+  background: #9d9db0;
+  transform: rotate(45deg);
+  z-index: 1;
+}
+
+/* botones (variables de Bootstrap 5 para no romper btn-sm/btn-lg) */
+.btn {
+  --bs-btn-font-size: 14px;
+  --bs-btn-font-weight: 500;
+  --bs-btn-padding-y: 0.55rem;
+  --bs-btn-padding-x: 1.05rem;
+  --bs-btn-border-radius: 10px;
+  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-sm {
+  --bs-btn-font-size: 12px;
+  --bs-btn-padding-y: 0.33rem;
+  --bs-btn-padding-x: 0.55rem;
+  --bs-btn-border-radius: 9px;
+}
+.btn-lg {
+  --bs-btn-font-size: 15.5px;
+  --bs-btn-padding-y: 0.7rem;
+  --bs-btn-padding-x: 1.4rem;
+}
+
+/* acento violeta en el botón primario */
 .btn-primary {
-  --bs-btn-bg: var(--fem-violeta);
-  --bs-btn-border-color: var(--fem-violeta);
+  --bs-btn-bg: #6c5ce7;
+  --bs-btn-border-color: #6c5ce7;
   --bs-btn-hover-bg: #5a4ad4;
   --bs-btn-hover-border-color: #5a4ad4;
   --bs-btn-active-bg: #5243c4;
   --bs-btn-active-border-color: #5243c4;
+  --bs-btn-disabled-bg: #b7aef5;
+  --bs-btn-disabled-border-color: #b7aef5;
+  box-shadow: 0 1px 2px rgba(108, 92, 231, 0.25);
 }
 
-a {
-  color: var(--fem-violeta);
-}
+/* ---------- 7. UTILIDADES Y ANIMACIONES ---------- */
+.num { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* Tarjeta blanca plana para las tablas y formularios */
-.panel {
-  background: #fff;
-  border: 1px solid #e8e8ef;
-  border-radius: 0.75rem;
-  padding: 1.25rem;
-}
-
-/* Cabecera de pantalla: título + acciones a la derecha */
-.page-head {
+/* chips de resumen (KPI) */
+.stat {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.stat__value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.stat__label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+.stat--ok .stat__value { color: var(--ok); }
+.stat--muted .stat__value { color: var(--text-mute); }
+
+/* estado vacío */
+.empty {
+  padding: 44px 20px;
+  text-align: center;
+  color: var(--text-mute);
+}
+.empty .avatar { width: 50px; height: 50px; font-size: 20px; margin: 0 auto 14px; }
+
+/* nota informativa */
+.note {
+  padding: 13px 15px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: #4a4470;
 }
 
-.page-head h1 {
-  font-size: 1.5rem;
+/* animación de entrada */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-in { animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-1 { animation-delay: 0.04s; }
+.anim-2 { animation-delay: 0.09s; }
+.anim-3 { animation-delay: 0.14s; }
+
+/* ---------- 8. NAVBAR Y SWEETALERT2 ---------- */
+/* contenedor propio: más ancho que el .container de Bootstrap
+   para que las tablas de 8 columnas quepan sin scroll */
+.app-container {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+.app-main { padding-block: 1.75rem; }
+
+.navbar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.navbar-brand {
+  font-family: var(--font-display);
   font-weight: 700;
-  margin: 0;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.navbar-brand::before {
+  content: '';
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  background: var(--grad-brand);
+  box-shadow: 0 2px 6px rgba(108, 92, 231, 0.35);
 }
 
-.page-head p {
-  margin: 0.25rem 0 0;
-  color: #6c6c80;
-  font-size: 0.9rem;
+.navbar .nav-link {
+  color: var(--text-dim);
+  font-weight: 500;
+  border-radius: 9px;
+  padding: 8px 14px;
+  transition: background 0.18s, color 0.18s;
+}
+.navbar .nav-link:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.navbar .nav-link.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
 }
 
-/* Celda numérica alineada a la derecha (salarios) */
-.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+/* los enlaces siempre en fila, sin importar el ancho de la ventana */
+.navbar .navbar-nav {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
 }
 
-/* Badges de estado activo/inactivo */
-.badge-activo {
-  background-color: #e7f7ef;
-  color: #0b7052;
+/* el contenedor de la navbar también es flex (marca · enlaces · sesión) */
+.navbar .app-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 28px;
 }
 
-.badge-inactivo {
-  background-color: #fdecec;
-  color: #b02a37;
+/* SweetAlert2 con la paleta FEM */
+.swal2-popup {
+  border-radius: var(--radius) !important;
+  font-family: var(--font-body) !important;
+  letter-spacing: normal !important;
 }
+.swal2-title { font-family: var(--font-display) !important; letter-spacing: -0.02em !important; }
+.swal2-confirm {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  background-color: var(--accent) !important;
+  box-shadow: 0 1px 2px rgba(108, 92, 231, 0.25) !important;
+}
+.swal2-cancel { border-radius: 10px !important; font-weight: 500 !important; }
+.swal2-styled:focus { box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.3) !important; }

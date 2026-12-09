@@ -1,13 +1,6 @@
+/* Estilos propios del layout (el resto está en styles.css) */
+
 /* Acento violeta del proyecto FEM */
 .text-violeta {
   color: #6c5ce7;
-}
-
-.navbar-brand {
-  letter-spacing: -0.02em;
-}
-
-.nav-link.active {
-  color: #6c5ce7;
-  font-weight: 600;
 }

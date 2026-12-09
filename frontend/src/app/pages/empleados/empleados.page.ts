@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import Swal from 'sweetalert2';
@@ -27,6 +27,11 @@ export class EmpleadosPage implements OnInit {
   protected readonly busqueda = signal('');
   /** true mientras el backend responde. */
   protected readonly cargando = signal(true);
+
+  /** Empleados activos en la lista actual (chip de resumen). */
+  protected readonly activos = computed(() => this.empleados().filter((e) => e.activo).length);
+  /** Empleados inactivos en la lista actual (chip de resumen). */
+  protected readonly inactivos = computed(() => this.empleados().filter((e) => !e.activo).length);
 
   /** Temporizador del debounce: evita una petición por tecla. */
   private temporizador: ReturnType<typeof setTimeout> | undefined;

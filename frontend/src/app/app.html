@@ -1,7 +1,7 @@
-<!-- Barra superior de navegación (Bootstrap 5) -->
-<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
-  <div class="container">
-    <a class="navbar-brand fw-bold" routerLink="/empleados">
+<!-- Barra superior de navegación (Bootstrap 5 + design system FEM) -->
+<nav class="navbar navbar-expand-lg">
+  <div class="app-container">
+    <a class="navbar-brand" routerLink="/empleados">
       FEM <span class="text-violeta">· Fondo de Empleados</span>
     </a>
 
@@ -14,11 +14,11 @@
       </li>
     </ul>
 
-    <span class="navbar-text small text-secondary">Sesión 1 · RF-01 a RF-04</span>
+    <span class="navbar-text mute">Sesión 1 · RF-01 a RF-04</span>
   </div>
 </nav>
 
 <!-- Contenido de cada pantalla -->
-<main class="container py-4">
+<main class="app-container app-main">
   <router-outlet />
 </main>

@@ -1,25 +1,50 @@
-<div class="page-head">
+<div class="page-head anim-in">
   <div>
+    <div class="kicker">RF-01 · RF-03 · RF-04</div>
     <h1>Empleados</h1>
-    <p>RF-01 · RF-03 · RF-04 — listado, búsqueda en vivo y borrado lógico.</p>
+    <p>Listado, búsqueda en vivo y borrado lógico.</p>
   </div>
   <a class="btn btn-primary" routerLink="/empleados/nuevo">＋ Nuevo empleado</a>
 </div>
 
-<div class="panel">
-  <!-- Buscador en vivo contra /api/empleados?buscar= -->
-  <div class="row g-2 align-items-center mb-3">
-    <div class="col-sm-8 col-lg-6">
-      <input
-        type="search"
-        class="form-control"
-        placeholder="Buscar por documento o apellido…"
-        [value]="busqueda()"
-        (input)="alEscribir($event)"
-        aria-label="Buscar empleado por documento o apellido"
-      />
+<!-- Resumen rápido (signals calculados) -->
+<div class="row g-3 mb-3 anim-in anim-1">
+  <div class="col-sm-4">
+    <div class="stat">
+      <span class="stat__value">{{ empleados().length }}</span>
+      <span class="stat__label">Resultados</span>
     </div>
-    <div class="col-sm-4 col-lg-6 small text-secondary">
+  </div>
+  <div class="col-sm-4">
+    <div class="stat stat--ok">
+      <span class="stat__value">{{ activos() }}</span>
+      <span class="stat__label">Activos</span>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat stat--muted">
+      <span class="stat__value">{{ inactivos() }}</span>
+      <span class="stat__label">Inactivos</span>
+    </div>
+  </div>
+</div>
+
+<div class="panel anim-in anim-2">
+  <!-- Buscador en vivo contra /api/empleados?buscar= -->
+  <div class="row g-3 align-items-center mb-3">
+    <div class="col-sm-8 col-lg-6">
+      <div class="search">
+        <input
+          type="search"
+          class="form-control"
+          placeholder="Buscar por documento o apellido…"
+          [value]="busqueda()"
+          (input)="alEscribir($event)"
+          aria-label="Buscar empleado por documento o apellido"
+        />
+      </div>
+    </div>
+    <div class="col-sm-4 col-lg-6 text-end mute">
       @if (cargando()) {
         Consultando…
       } @else {
@@ -34,13 +59,13 @@
   </div>
 
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
+    <table class="table align-middle mb-0">
+      <thead>
         <tr>
           <th scope="col">Documento</th>
           <th scope="col">Nombres</th>
           <th scope="col">Apellidos</th>
-          <th scope="col">Celular</th>
+          <th scope="col" class="d-none d-xl-table-cell">Celular</th>
           <th scope="col">Cargo</th>
           <th scope="col" class="num">Salario</th>
           <th scope="col">Activo</th>
@@ -50,22 +75,25 @@
       <tbody>
         @for (e of empleados(); track e.idEmpleado) {
           <tr>
-            <td>{{ e.documento }}</td>
-            <td>{{ e.nombres }}</td>
+            <td class="mono">{{ e.documento }}</td>
+            <td class="cell-with-avatar">
+              <span class="avatar">{{ e.nombres.charAt(0) }}{{ e.apellidos.charAt(0) }}</span>
+              <span class="cell-main">{{ e.nombres }}</span>
+            </td>
             <td>{{ e.apellidos }}</td>
-            <td>{{ e.celular }}</td>
-            <td>{{ e.cargo?.nombre }}</td>
-            <td class="num">{{ e.salario | currency: 'COP': 'symbol': '1.0-0' }}</td>
+            <td class="mono d-none d-xl-table-cell">{{ e.celular }}</td>
+            <td>{{ e.cargo?.nombre ?? '—' }}</td>
+            <td class="num cell-main">{{ e.salario | currency: 'COP': 'symbol': '1.0-0' }}</td>
             <td>
               <span
-                class="badge rounded-pill"
+                class="badge"
                 [class.badge-activo]="e.activo"
                 [class.badge-inactivo]="!e.activo"
               >
-                {{ e.activo ? 'Sí' : 'No' }}
+                {{ e.activo ? 'Activo' : 'Inactivo' }}
               </span>
             </td>
-            <td class="text-end">
+            <td class="text-end cell-actions">
               <button
                 type="button"
                 class="btn btn-sm btn-outline-secondary me-1"
@@ -82,12 +110,15 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="8" class="text-center text-secondary py-4">
-              @if (cargando()) {
-                Cargando empleados…
-              } @else {
-                No hay empleados que coincidan con la búsqueda.
-              }
+            <td colspan="8">
+              <div class="empty">
+                <span class="avatar">?</span>
+                @if (cargando()) {
+                  Cargando empleados…
+                } @else {
+                  No hay empleados que coincidan con la búsqueda.
+                }
+              </div>
             </td>
           </tr>
         }
