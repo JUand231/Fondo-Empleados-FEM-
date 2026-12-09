@@ -1,24 +1,108 @@
-<!-- Barra superior de navegación (Bootstrap 5 + design system FEM) -->
-<nav class="navbar navbar-expand-lg">
-  <div class="app-container">
-    <a class="navbar-brand" routerLink="/empleados">
-      FEM <span class="text-violeta">· Fondo de Empleados</span>
-    </a>
+<div class="shell">
+  <!-- ============ BARRA LATERAL ============ -->
+  <aside class="sidebar" [class.sidebar--open]="sidebarAbierto()">
+    <div class="brand">
+      <div class="brand__mark">F</div>
+      <div class="brand__text">
+        <strong>FEM</strong>
+        <span>Fondo de Empleados</span>
+      </div>
+    </div>
 
-    <ul class="navbar-nav me-auto">
-      <li class="nav-item">
-        <a class="nav-link" routerLink="/empleados" routerLinkActive="active">Empleados</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" routerLink="/cargos" routerLinkActive="active">Cargos</a>
-      </li>
-    </ul>
+    <nav class="nav">
+      <p class="nav__label">Menú</p>
 
-    <span class="navbar-text mute">Sesión 1 · RF-01 a RF-04</span>
+      <a
+        class="nav__link"
+        routerLink="/empleados"
+        routerLinkActive="is-active"
+        (click)="cerrarSidebar()"
+      >
+        <!-- icono: personas -->
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span>Empleados</span>
+      </a>
+
+      <a class="nav__link" routerLink="/cargos" routerLinkActive="is-active" (click)="cerrarSidebar()">
+        <!-- icono: maletín -->
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        </svg>
+        <span>Cargos</span>
+      </a>
+    </nav>
+
+    <!-- tarjeta informativa -->
+    <div class="side-card">
+      <div class="row" style="gap: 10px">
+        <span class="icon-chip">✦</span>
+        <div>
+          <strong style="font-size: 13.5px">Sesión 1 · ADSO</strong>
+          <p class="mute" style="margin: 2px 0 0">Requisitos RF-01 a RF-04</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- usuario -->
+    <div class="user">
+      <div class="avatar avatar--sm">SO</div>
+      <div class="user__info">
+        <strong>Sofía</strong>
+        <span>ADSO · FEM</span>
+      </div>
+      <span class="pulse" title="Sesión activa"></span>
+    </div>
+  </aside>
+
+  @if (sidebarAbierto()) {
+    <div class="scrim" (click)="cerrarSidebar()"></div>
+  }
+
+  <!-- ============ ZONA PRINCIPAL ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="burger" (click)="toggleSidebar()" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="topbar__title">
+        <span class="topbar__crumb">FEM /</span>
+        <span class="topbar__title-main">{{ titulo() }}</span>
+      </div>
+
+      <div class="topbar__actions">
+        <div class="status">
+          <span class="pulse"></span>
+          <span class="mono">API · en línea</span>
+        </div>
+        <div class="avatar avatar--sm" title="Sofía">SO</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
   </div>
-</nav>
-
-<!-- Contenido de cada pantalla -->
-<main class="app-container app-main">
-  <router-outlet />
-</main>
+</div>

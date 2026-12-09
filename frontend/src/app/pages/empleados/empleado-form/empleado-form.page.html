@@ -10,16 +10,37 @@
     <h1>{{ editandoId() ? 'Editar empleado' : 'Nuevo empleado' }}</h1>
     <p>
       @if (editandoId()) {
-        Actualiza los datos del empleado.
+        Actualiza los datos personales del empleado.
       } @else {
-        Registra un empleado con su cargo (RF-02).
+        Registra un empleado y asígnalo a uno de los cargos (RF-02).
       }
     </p>
   </div>
-  <a class="btn btn-outline-secondary" routerLink="/empleados">← Volver al listado</a>
+  <div class="row">
+    <a class="btn btn-outline-secondary" routerLink="/cargos">Ver cargos</a>
+    <a class="btn btn-ghost-link" routerLink="/empleados">← Volver al listado</a>
+  </div>
 </div>
 
 <div class="panel anim-in anim-1" style="max-width: 900px">
+  <div class="panel-title">
+    <h2>
+      <span class="dot"></span>
+      @if (editandoId()) {
+        Editar datos del empleado
+      } @else {
+        Datos del empleado
+      }
+    </h2>
+    <span class="icon-chip">{{ editandoId() ? '✎' : '＋' }}</span>
+  </div>
+
+  @if (editandoId()) {
+    <div class="note" style="margin-bottom: 18px">
+      Los cambios se aplican de inmediato en el listado (RF-03 · PUT /api/empleados/{{ editandoId() }}).
+    </div>
+  }
+
   <form (submit)="$event.preventDefault(); guardar()" novalidate>
     <div class="row g-3">
       <!-- Documento -->

@@ -27,6 +27,18 @@ export class EmpleadosPage implements OnInit {
   protected readonly busqueda = signal('');
   /** true mientras el backend responde. */
   protected readonly cargando = signal(true);
+  /** Filtro de estado del toolbar (Todos / Activos / Inactivos). */
+  protected readonly filtro = signal<'todos' | 'activos' | 'inactivos'>('todos');
+  /** Opciones del control segmentado del toolbar. */
+  protected readonly opcionesFiltro = ['todos', 'activos', 'inactivos'] as const;
+
+  /** Empleados que se muestran en la tabla (búsqueda + filtro de estado). */
+  protected readonly visibles = computed(() => {
+    const lista = this.empleados();
+    const estado = this.filtro();
+    if (estado === 'todos') return lista;
+    return lista.filter((e) => (estado === 'activos' ? e.activo : !e.activo));
+  });
 
   /** Empleados activos en la lista actual (chip de resumen). */
   protected readonly activos = computed(() => this.empleados().filter((e) => e.activo).length);
@@ -64,10 +76,16 @@ export class EmpleadosPage implements OnInit {
     this.temporizador = setTimeout(() => this.listar(), 300);
   }
 
-  /** Borra el filtro y recarga la lista completa. */
+  /** Borra el filtro y el estado, y recarga la lista completa. */
   limpiar(): void {
     this.busqueda.set('');
+    this.filtro.set('todos');
     this.listar();
+  }
+
+  /** Iniciales del empleado para el avatar de la tabla. */
+  iniciales(empleado: Empleado): string {
+    return (empleado.nombres.charAt(0) + empleado.apellidos.charAt(0)).toUpperCase();
   }
 
   /** Pasa a la pantalla de formulario en modo edición. */

@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import Swal from 'sweetalert2';
 import { ApiService } from '../../services/api.service';
 import { Cargo } from '../../models/cargo';
@@ -24,7 +25,7 @@ interface ErroresCargo {
  */
 @Component({
   selector: 'app-cargos',
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, RouterLink],
   styleUrl: './cargos.page.css',
   templateUrl: './cargos.page.html',
 })
@@ -39,6 +40,13 @@ export class CargosPage implements OnInit {
   protected readonly editandoId = signal<number | null>(null);
   /** true cuando el usuario intentó guardar (para mostrar errores). */
   protected readonly intentado = signal(false);
+
+  /** Salario base promedio de todos los cargos (chip de resumen). */
+  protected readonly salarioPromedio = computed(() => {
+    const lista = this.cargos();
+    if (lista.length === 0) return 0;
+    return Math.round(lista.reduce((suma, c) => suma + c.salario, 0) / lista.length);
+  });
 
   ngOnInit(): void {
     this.listar();

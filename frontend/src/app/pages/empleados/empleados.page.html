@@ -1,39 +1,53 @@
-<div class="page-head anim-in">
-  <div>
-    <div class="kicker">RF-01 · RF-03 · RF-04</div>
-    <h1>Empleados</h1>
-    <p>Listado, búsqueda en vivo y borrado lógico.</p>
+<div class="page">
+  <!-- ============ ENCABEZADO ============ -->
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">RF-01 · RF-03 · RF-04 — Base confiable de datos</div>
+      <h1>Empleados</h1>
+      <p>Consulta, registra y actualiza los datos personales de los afiliados.</p>
+    </div>
+    <div class="row">
+      <a class="btn btn-outline-secondary" routerLink="/cargos">Ver cargos</a>
+      <a class="btn btn-primary" routerLink="/empleados/nuevo">＋ Nuevo empleado</a>
+    </div>
   </div>
-  <a class="btn btn-primary" routerLink="/empleados/nuevo">＋ Nuevo empleado</a>
-</div>
 
-<!-- Resumen rápido (signals calculados) -->
-<div class="row g-3 mb-3 anim-in anim-1">
-  <div class="col-sm-4">
-    <div class="stat">
-      <span class="stat__value">{{ empleados().length }}</span>
-      <span class="stat__label">Resultados</span>
+  <!-- ============ INDICADORES ============ -->
+  <div class="row g-3 anim-in anim-1">
+    <div class="col-sm-4">
+      <div class="stat">
+        <span class="icon-chip">👥</span>
+        <div class="stat__body">
+          <span class="stat__value">{{ empleados().length }}</span>
+          <span class="stat__label">Resultados</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat">
+        <span class="icon-chip icon-chip--ok">✓</span>
+        <div class="stat__body">
+          <span class="stat__value stat__value--ok">{{ activos() }}</span>
+          <span class="stat__label">Activos</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat">
+        <span class="icon-chip icon-chip--warn">⏸</span>
+        <div class="stat__body">
+          <span class="stat__value stat__value--mute">{{ inactivos() }}</span>
+          <span class="stat__label">Inactivos</span>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="col-sm-4">
-    <div class="stat stat--ok">
-      <span class="stat__value">{{ activos() }}</span>
-      <span class="stat__label">Activos</span>
-    </div>
-  </div>
-  <div class="col-sm-4">
-    <div class="stat stat--muted">
-      <span class="stat__value">{{ inactivos() }}</span>
-      <span class="stat__label">Inactivos</span>
-    </div>
-  </div>
-</div>
 
-<div class="panel anim-in anim-2">
-  <!-- Buscador en vivo contra /api/empleados?buscar= -->
-  <div class="row g-3 align-items-center mb-3">
-    <div class="col-sm-8 col-lg-6">
-      <div class="search">
+  <!-- ============ LISTADO ============ -->
+  <section class="panel anim-in anim-2">
+    <!-- Barra: buscador en vivo + filtro de estado + contador -->
+    <div class="toolbar">
+      <div class="search" style="flex: 1; max-width: 420px">
         <input
           type="search"
           class="form-control"
@@ -43,86 +57,104 @@
           aria-label="Buscar empleado por documento o apellido"
         />
       </div>
-    </div>
-    <div class="col-sm-4 col-lg-6 text-end mute">
-      @if (cargando()) {
-        Consultando…
-      } @else {
-        {{ empleados().length }} empleado(s)
-        @if (busqueda()) {
-          <button type="button" class="btn btn-link btn-sm p-0 ms-2" (click)="limpiar()">
-            limpiar filtros
+
+      <div class="seg" role="group" aria-label="Filtrar por estado">
+        @for (op of opcionesFiltro; track op) {
+          <button
+            type="button"
+            [class.is-active]="filtro() === op"
+            (click)="filtro.set(op)"
+          >
+            {{ op === 'todos' ? 'Todos' : op === 'activos' ? 'Activos' : 'Inactivos' }}
           </button>
         }
-      }
-    </div>
-  </div>
+      </div>
 
-  <div class="table-responsive">
-    <table class="table align-middle mb-0">
-      <thead>
-        <tr>
-          <th scope="col">Documento</th>
-          <th scope="col">Nombres</th>
-          <th scope="col">Apellidos</th>
-          <th scope="col" class="d-none d-xl-table-cell">Celular</th>
-          <th scope="col">Cargo</th>
-          <th scope="col" class="num">Salario</th>
-          <th scope="col">Activo</th>
-          <th scope="col" class="text-end">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (e of empleados(); track e.idEmpleado) {
-          <tr>
-            <td class="mono">{{ e.documento }}</td>
-            <td class="cell-with-avatar">
-              <span class="avatar">{{ e.nombres.charAt(0) }}{{ e.apellidos.charAt(0) }}</span>
-              <span class="cell-main">{{ e.nombres }}</span>
-            </td>
-            <td>{{ e.apellidos }}</td>
-            <td class="mono d-none d-xl-table-cell">{{ e.celular }}</td>
-            <td>{{ e.cargo?.nombre ?? '—' }}</td>
-            <td class="num cell-main">{{ e.salario | currency: 'COP': 'symbol': '1.0-0' }}</td>
-            <td>
-              <span
-                class="badge"
-                [class.badge-activo]="e.activo"
-                [class.badge-inactivo]="!e.activo"
-              >
-                {{ e.activo ? 'Activo' : 'Inactivo' }}
-              </span>
-            </td>
-            <td class="text-end cell-actions">
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-secondary me-1"
-                (click)="editar(e)"
-              >
-                Editar
-              </button>
-              @if (e.activo) {
-                <button type="button" class="btn btn-sm btn-outline-danger" (click)="inactivar(e)">
-                  Inactivar
-                </button>
-              }
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="8">
-              <div class="empty">
-                <span class="avatar">?</span>
-                @if (cargando()) {
-                  Cargando empleados…
-                } @else {
-                  No hay empleados que coincidan con la búsqueda.
-                }
-              </div>
-            </td>
-          </tr>
+      <span class="mute mono">
+        @if (cargando()) {
+          Consultando…
+        } @else {
+          {{ visibles().length }} resultado(s)
+          @if (busqueda() || filtro() !== 'todos') {
+            <button type="button" class="btn btn-link btn-sm p-0 ms-2" (click)="limpiar()">
+              limpiar filtros
+            </button>
+          }
         }
-      </tbody>
-    </table>
-  </div>
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Empleado</th>
+            <th scope="col">Cargo</th>
+            <th scope="col">Celular</th>
+            <th scope="col" class="num">Salario</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of visibles(); track e.idEmpleado) {
+            <tr>
+              <!-- avatar + nombre completo + documento -->
+              <td>
+                <div class="row" style="gap: 11px; flex-wrap: nowrap">
+                  <span class="avatar">{{ iniciales(e) }}</span>
+                  <span>
+                    <strong class="cell-main">{{ e.nombres }} {{ e.apellidos }}</strong><br />
+                    <span class="mute mono">CC {{ e.documento }}</span>
+                  </span>
+                </div>
+              </td>
+              <td>{{ e.cargo?.nombre ?? '—' }}</td>
+              <td class="mono">{{ e.celular }}</td>
+              <td class="num cell-main">{{ e.salario | currency: 'COP': 'symbol': '1.0-0' }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-activo]="e.activo"
+                  [class.badge-inactivo]="!e.activo"
+                >
+                  {{ e.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="text-end cell-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary me-1"
+                  (click)="editar(e)"
+                >
+                  Editar
+                </button>
+                @if (e.activo) {
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="inactivar(e)">
+                    Inactivar
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">
+                <div class="empty">
+                  <span class="icon-chip">⌕</span>
+                  @if (cargando()) {
+                    <p style="margin: 0">Cargando empleados…</p>
+                  } @else {
+                    <p style="margin: 0">No hay empleados que coincidan con la búsqueda.</p>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="limpiar()">
+                      Limpiar filtros
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
