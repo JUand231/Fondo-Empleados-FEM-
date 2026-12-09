@@ -1,0 +1,178 @@
+<div class="page-head">
+  <div>
+    <h1>{{ editandoId() ? 'Editar empleado' : 'Nuevo empleado' }}</h1>
+    <p>
+      @if (editandoId()) {
+        RF-03 — actualiza los datos del empleado.
+      } @else {
+        RF-01 — registra un empleado con su cargo (RF-02).
+      }
+    </p>
+  </div>
+  <a class="btn btn-outline-secondary" routerLink="/empleados">← Volver al listado</a>
+</div>
+
+<div class="panel" style="max-width: 900px">
+  <form (submit)="$event.preventDefault(); guardar()" novalidate>
+    <div class="row g-3">
+      <!-- Documento -->
+      <div class="col-md-6">
+        <label class="form-label" for="documento">Documento *</label>
+        <input
+          id="documento"
+          type="text"
+          class="form-control"
+          [class.is-invalid]="errorDe('documento')"
+          placeholder="1032456789"
+          [value]="borrador().documento"
+          (input)="setCampo('documento', $any($event.target).value)"
+        />
+        @if (errorDe('documento'); as error) {
+          <div class="invalid-feedback">{{ error }}</div>
+        }
+      </div>
+
+      <!-- Celular -->
+      <div class="col-md-6">
+        <label class="form-label" for="celular">Celular *</label>
+        <input
+          id="celular"
+          type="text"
+          class="form-control"
+          [class.is-invalid]="errorDe('celular')"
+          placeholder="3001234567"
+          [value]="borrador().celular"
+          (input)="setCampo('celular', $any($event.target).value)"
+        />
+        @if (errorDe('celular'); as error) {
+          <div class="invalid-feedback">{{ error }}</div>
+        }
+      </div>
+
+      <!-- Nombres -->
+      <div class="col-md-6">
+        <label class="form-label" for="nombres">Nombres *</label>
+        <input
+          id="nombres"
+          type="text"
+          class="form-control"
+          [class.is-invalid]="errorDe('nombres')"
+          [value]="borrador().nombres"
+          (input)="setCampo('nombres', $any($event.target).value)"
+        />
+        @if (errorDe('nombres'); as error) {
+          <div class="invalid-feedback">{{ error }}</div>
+        }
+      </div>
+
+      <!-- Apellidos -->
+      <div class="col-md-6">
+        <label class="form-label" for="apellidos">Apellidos *</label>
+        <input
+          id="apellidos"
+          type="text"
+          class="form-control"
+          [class.is-invalid]="errorDe('apellidos')"
+          [value]="borrador().apellidos"
+          (input)="setCampo('apellidos', $any($event.target).value)"
+        />
+        @if (errorDe('apellidos'); as error) {
+          <div class="invalid-feedback">{{ error }}</div>
+        }
+      </div>
+
+      <!-- Correo -->
+      <div class="col-md-6">
+        <label class="form-label" for="correo">Correo</label>
+        <input
+          id="correo"
+          type="email"
+          class="form-control"
+          [class.is-invalid]="errorDe('correo')"
+          placeholder="nombre@empresa.com"
+          [value]="borrador().correo ?? ''"
+          (input)="setCampo('correo', $any($event.target).value)"
+        />
+        @if (errorDe('correo'); as error) {
+          <div class="invalid-feedback">{{ error }}</div>
+        }
+      </div>
+
+      <!-- Fecha de nacimiento -->
+      <div class="col-md-6">
+        <label class="form-label" for="fechaNacimiento">Fecha de nacimiento *</label>
+        <input
+          id="fechaNacimiento"
+          type="date"
+          class="form-control"
+          [class.is-invalid]="errorDe('fechaNacimiento')"
+          [value]="borrador().fechaNacimiento"
+          (input)="setCampo('fechaNacimiento', $any($event.target).value)"
+        />
+        @if (errorDe('fechaNacimiento'); as error) {
+          <div class="invalid-feedback">{{ error }}</div>
+        }
+      </div>
+
+      <!-- Cargo (desplegable desde /api/cargos) -->
+      <div class="col-md-6">
+        <label class="form-label" for="cargo">Cargo *</label>
+        <select
+          id="cargo"
+          class="form-select"
+          [class.is-invalid]="errorDe('cargo')"
+          [value]="borrador().cargo?.idCargo ?? ''"
+          (change)="setCargo($any($event.target).value)"
+        >
+          <option value="" disabled>— Selecciona un cargo —</option>
+          @for (c of cargos(); track c.idCargo) {
+            <option [value]="c.idCargo">
+              {{ c.nombre }} — {{ c.salario | currency: 'COP': 'symbol': '1.0-0' }}
+            </option>
+          }
+        </select>
+        @if (errorDe('cargo'); as error) {
+          <div class="invalid-feedback">{{ error }}</div>
+        }
+      </div>
+
+      <!-- Salario -->
+      <div class="col-md-6">
+        <label class="form-label" for="salario">Salario *</label>
+        <input
+          id="salario"
+          type="number"
+          class="form-control"
+          [class.is-invalid]="errorDe('salario')"
+          min="0"
+          step="1000"
+          [value]="borrador().salario || ''"
+          (input)="setSalario($any($event.target).value)"
+        />
+        @if (errorDe('salario'); as error) {
+          <div class="invalid-feedback">{{ error }}</div>
+        }
+      </div>
+
+      <!-- Dirección -->
+      <div class="col-12">
+        <label class="form-label" for="direccion">Dirección</label>
+        <input
+          id="direccion"
+          type="text"
+          class="form-control"
+          placeholder="Calle 12 # 34-56"
+          [value]="borrador().direccion ?? ''"
+          (input)="setCampo('direccion', $any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a class="btn btn-outline-secondary" routerLink="/empleados">Cancelar</a>
+      <button type="submit" class="btn btn-primary">
+        {{ editandoId() ? 'Guardar cambios' : 'Registrar empleado' }}
+      </button>
+    </div>
+  </form>
+</div>
