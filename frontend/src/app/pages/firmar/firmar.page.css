@@ -1,0 +1,68 @@
+/* Pantalla OTP: burbuja de WhatsApp simulada, resultado y mensajes */
+
+.wa {
+  text-align: left;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #d9f0e3;
+  background: #f0faf5;
+}
+.wa__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0b7052;
+  background: #e3f6ee;
+}
+.wa__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: #25d366;
+}
+.wa__bubble {
+  margin: 12px;
+  padding: 11px 14px;
+  border-radius: 4px 14px 14px 14px;
+  background: #ffffff;
+  border: 1px solid #e2ece8;
+  font-size: 14.5px;
+  color: #17171d;
+  box-shadow: var(--shadow-sm);
+}
+.wa__hora {
+  display: block;
+  text-align: right;
+  font-size: 10.5px;
+  color: #8b8b9c;
+  margin-top: 5px;
+}
+
+/* resultado de la firma */
+.exito__check {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 99px;
+  background: var(--ok-soft);
+  border: 2px solid var(--ok-line);
+  color: var(--ok);
+  font-size: 30px;
+  animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* mensaje bajo las casillas */
+.otp__mensaje {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+.otp__mensaje--error {
+  color: var(--danger);
+  font-weight: 500;
+}
