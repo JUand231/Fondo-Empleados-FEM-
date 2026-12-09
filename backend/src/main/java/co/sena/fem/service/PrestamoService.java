@@ -12,15 +12,6 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Sesión 3 — Solicitud de préstamos (RF-09 a RF-12).
- *
- * Reglas de negocio que viven AQUÍ: RN-02: solo empleados activos Y afiliados
- * pueden solicitar. RN-03: la cuota sale de AmortizacionService (fórmula
- * francesa). RN-04: monto y plazo no superan los parámetros del tipo. RN-05:
- * aporte + cuotas ≤ 50% del salario (capacidad de endeudamiento). RN-10: los
- * préstamos no se eliminan.
- */
 @Service
 public class PrestamoService {
 
@@ -50,20 +41,11 @@ public class PrestamoService {
                 .orElseThrow(() -> new RuntimeException("Préstamo no encontrado: " + id));
     }
 
-    /**
-     * RF-11: tabla de amortización de un préstamo.
-     */
     public List<PlanPago> obtenerPlanDePagos(Integer idPrestamo) {
         obtenerPorId(idPrestamo);   // valida que exista
         return planPagoRepository.findByPrestamoIdPrestamoOrderByNumero(idPrestamo);
     }
 
-    // ───────────────────────── SIMULACIÓN (para el formulario) ─────────────────────────
-    /**
-     * Simula un préstamo SIN guardarlo: calcula la cuota, el % del salario y si
-     * pasa las validaciones. El frontend lo llama mientras el usuario escribe
-     * (semáforo de endeudamiento).
-     */
     public Map<String, Object> simular(Integer idEmpleado, Integer idTipo,
             BigDecimal monto, Integer plazoMeses) {
 
@@ -77,45 +59,32 @@ public class PrestamoService {
             return respuesta;
         }
 
-        Empleado empleado = empleadoRepository.findById(idEmpleado)
-                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
-        TipoPrestamo tipo = tipoRepository.findById(idTipo)
-                .orElseThrow(() -> new RuntimeException("Tipo de préstamo no encontrado"));
+        Empleado empleado = empleadoRepository.findById(idEmpleado).orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+        TipoPrestamo tipo = tipoRepository.findById(idTipo).orElseThrow(() -> new RuntimeException("Tipo de préstamo no encontrado"));
 
-        // RN-02: el simulador también avisa si no está afiliado
         if (!Boolean.TRUE.equals(empleado.getActivo())) {
-            respuesta.put("mensaje", "RN-02: el empleado debe estar ACTIVO");
+            respuesta.put("mensaje", "El empleado debe estar ACTIVO");
             return respuesta;
         }
-        Afiliacion afiliacion = afiliacionRepository
-                .findByEmpleadoIdEmpleado(empleado.getIdEmpleado())
-                .orElse(null);
+        Afiliacion afiliacion = afiliacionRepository.findByEmpleadoIdEmpleado(empleado.getIdEmpleado()).orElse(null);
         if (afiliacion == null || !Boolean.TRUE.equals(afiliacion.getActivo())) {
-            respuesta.put("mensaje", "RN-02: el empleado no está afiliado al fondo");
+            respuesta.put("mensaje", "El empleado no está afiliado al fondo");
             return respuesta;
         }
 
         try {
-            // RN-04: monto y plazo dentro del tipo
+
             validarParametrosDelTipo(tipo, monto, plazoMeses);
 
-            // RN-03: cuota
+
             BigDecimal cuota = amortizacion.calcularCuota(monto, tipo.getTasa(), plazoMeses);
             respuesta.put("cuotaMensual", cuota);
 
-            // % del salario = (aporte + cuota + cuotas existentes) / salario * 100
-            BigDecimal totalMensual = aporteMensual(empleado)
-                    .add(cuotasExistentes(empleado))
-                    .add(cuota);
-            BigDecimal porcentaje = totalMensual
-                    .multiply(new BigDecimal("100"))
-                    .divide(empleado.getSalario(), 2, RoundingMode.HALF_UP);
+            BigDecimal totalMensual = aporteMensual(empleado).add(cuotasExistentes(empleado)).add(cuota);
+            BigDecimal porcentaje = totalMensual.multiply(new BigDecimal("100")).divide(empleado.getSalario(), 2, RoundingMode.HALF_UP);
             respuesta.put("porcentajeSalario", porcentaje);
 
-            // RN-05: ¿pasa el 50%?
-            BigDecimal limite = empleado.getSalario()
-                    .multiply(new BigDecimal("50"))
-                    .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+            BigDecimal limite = empleado.getSalario().multiply(new BigDecimal("50")).divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
 
             if (totalMensual.compareTo(limite) > 0) {
                 respuesta.put("valido", false);
@@ -125,8 +94,7 @@ public class PrestamoService {
                 respuesta.put("valido", true);
                 respuesta.put("mensaje", "Préstamo viable: cuota $"
                         + cuota + " (" + porcentaje + "% del salario)");
-                respuesta.put("plan", new ArrayList<>(
-                        amortizacion.generarPlan(monto, tipo.getTasa(), plazoMeses)));
+                respuesta.put("plan", new ArrayList<>(amortizacion.generarPlan(monto, tipo.getTasa(), plazoMeses)));
             }
         } catch (RuntimeException ex) {
             respuesta.put("valido", false);
@@ -136,15 +104,9 @@ public class PrestamoService {
         return respuesta;
     }
 
-    // ───────────────────────── SOLICITAR (RF-09) ─────────────────────────
-    /**
-     * RF-09: solicita un préstamo → valida RN-02/03/04/05 → guarda en estado
-     * 'solicitado' y genera el plan de pagos (RF-11).
-     */
     @Transactional
     public Prestamo solicitar(Prestamo solicitud) {
 
-        // ── RN-02: empleado activo Y afiliado ──
         if (solicitud.getEmpleado() == null || solicitud.getEmpleado().getIdEmpleado() == null) {
             throw new RuntimeException("Debe seleccionar un empleado");
         }
@@ -152,18 +114,15 @@ public class PrestamoService {
                 .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
 
         if (!Boolean.TRUE.equals(empleado.getActivo())) {
-            throw new RuntimeException("RN-02: el empleado debe estar ACTIVO para solicitar un préstamo");
+            throw new RuntimeException("El empleado debe estar ACTIVO para solicitar un préstamo");
         }
 
-        Afiliacion afiliacion = afiliacionRepository
-                .findByEmpleadoIdEmpleado(empleado.getIdEmpleado())
-                .orElseThrow(() -> new RuntimeException(
-                "RN-02: el empleado no está afiliado al fondo"));
+        Afiliacion afiliacion = afiliacionRepository.findByEmpleadoIdEmpleado(empleado.getIdEmpleado())
+                .orElseThrow(() -> new RuntimeException("El empleado no está afiliado al fondo"));
         if (!Boolean.TRUE.equals(afiliacion.getActivo())) {
             throw new RuntimeException("RN-02: la afiliación del empleado está inactiva");
         }
 
-        // ── Tipo de préstamo (RN-04) ──
         if (solicitud.getTipo() == null || solicitud.getTipo().getIdTipo() == null) {
             throw new RuntimeException("Debe seleccionar el tipo de préstamo");
         }
@@ -172,11 +131,9 @@ public class PrestamoService {
 
         validarParametrosDelTipo(tipo, solicitud.getMonto(), solicitud.getPlazoMeses());
 
-        // ── RN-03: calcular la cuota con la fórmula francesa ──
         BigDecimal cuota = amortizacion.calcularCuota(
                 solicitud.getMonto(), tipo.getTasa(), solicitud.getPlazoMeses());
 
-        // ── RN-05: capacidad de endeudamiento ≤ 50% del salario ──
         BigDecimal totalMensual = aporteMensual(empleado)
                 .add(cuotasExistentes(empleado))
                 .add(cuota);
@@ -189,7 +146,6 @@ public class PrestamoService {
                     + totalMensual + " (aporte + cuotas) supera el 50% del salario ($" + limite + ")");
         }
 
-        // ── Guardar el préstamo en estado 'solicitado' ──
         solicitud.setEmpleado(empleado);
         solicitud.setTipo(tipo);
         solicitud.setTasa(tipo.getTasa());          // tasa congelada al momento de solicitar
@@ -202,7 +158,6 @@ public class PrestamoService {
 
         Prestamo guardado = prestamoRepository.save(solicitud);
 
-        // ── RF-11: generar el plan de pagos (una fila por mes) ──
         generarPlanDePagos(guardado);
 
         return guardado;

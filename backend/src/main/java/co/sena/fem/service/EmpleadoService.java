@@ -68,6 +68,18 @@ public class EmpleadoService {
             throw new RuntimeException("El salario debe ser mayor a cero");
         }
 
+        // Longitudes: validamos ANTES de llegar a MySQL para que el mensaje
+        // sea claro (si no, el error sale crudo del SQL)
+        if (empleado.getCelular() == null || empleado.getCelular().isBlank()) {
+            throw new RuntimeException("El celular es obligatorio");
+        }
+        validarLongitud("El documento", empleado.getDocumento(), 15);
+        validarLongitud("El celular", empleado.getCelular(), 15);
+        validarLongitud("El correo", empleado.getCorreo(), 80);
+        validarLongitud("La dirección", empleado.getDireccion(), 120);
+        validarLongitud("Los nombres", empleado.getNombres(), 60);
+        validarLongitud("Los apellidos", empleado.getApellidos(), 60);
+
         if (empleado.getCargo() == null) {
             throw new RuntimeException("Debe seleccionar un cargo");
         }
@@ -77,6 +89,14 @@ public class EmpleadoService {
         }
 
         return repository.save(empleado);
+    }
+
+    /** Evita el error crudo "Data too long" de MySQL. */
+    private void validarLongitud(String campo, String valor, int maximo) {
+        if (valor != null && valor.length() > maximo) {
+            throw new RuntimeException(campo + " no puede superar " + maximo
+                    + " caracteres (recibido: " + valor.length() + ")");
+        }
     }
 
     public void eliminarLogicamente(Integer id) {
