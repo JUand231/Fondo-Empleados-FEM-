@@ -1,91 +1,24 @@
-<div class="shell">
-  <!-- SIDEBAR -->
-  <aside class="sidebar" [class.sidebar--open]="sidebarAbierto()">
-    <div class="brand">
-      <div class="brand__mark">F</div>
-      <div class="brand__text">
-        <strong>FEM</strong>
-        <span>Fondo de Empleados</span>
-      </div>
-    </div>
+<!-- Barra superior de navegación (Bootstrap 5) -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-bold" routerLink="/empleados">
+      FEM <span class="text-violeta">· Fondo de Empleados</span>
+    </a>
 
-    <nav class="nav">
-      <p class="nav__label">Menú</p>
-      @for (item of nav; track item.ruta) {
-        <a class="nav__link"
-           [routerLink]="item.ruta"
-           routerLinkActive="is-active"
-           [routerLinkActiveOptions]="{ exact: item.ruta === '/' }">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path [attr.d]="item.icono" />
-          </svg>
-          <span>{{ item.etiqueta }}</span>
-        </a>
-      }
-    </nav>
+    <ul class="navbar-nav me-auto">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/empleados" routerLinkActive="active">Empleados</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/cargos" routerLinkActive="active">Cargos</a>
+      </li>
+    </ul>
 
-    <div class="side-card glass glass--line">
-      <div class="row" style="gap:10px">
-        <span class="icon-chip icon-chip--violet">✦</span>
-        <div>
-          <strong style="font-size:13.5px">Modo demo</strong>
-          <p class="mute" style="margin:2px 0 0">OTP simulado: <span class="mono">{{ otpDemo }}</span></p>
-        </div>
-      </div>
-    </div>
-
-    <div class="user">
-      <div class="avatar">CG</div>
-      <div class="user__info">
-        <strong>Carla Gómez</strong>
-        <span>Gerente FEM</span>
-      </div>
-      <span class="pulse" title="Sesión activa"></span>
-    </div>
-  </aside>
-
-  @if (sidebarAbierto()) {
-    <div class="scrim" (click)="sidebarAbierto.set(false)"></div>
-  }
-
-  <!-- CONTENIDO -->
-  <div class="main">
-    <header class="topbar glass">
-      <button class="burger" (click)="toggleSidebar()" aria-label="Abrir menú">
-        <span></span><span></span><span></span>
-      </button>
-
-      <div class="topbar__title">
-        <span class="topbar__crumb">FEM /</span>
-        <span class="topbar__title-main">{{ titulo() }}</span>
-      </div>
-
-      <div class="topbar__actions">
-        <div class="status">
-          <span class="pulse"></span>
-          <span class="mono">{{ enDemo() ? 'API · demo' : 'API · en línea' }}</span>
-        </div>
-        <button class="btn btn--sm btn--ghost" (click)="enDemo.update(v => !v)">
-          {{ enDemo() ? 'Conectar backend' : 'Modo demo' }}
-        </button>
-        <div class="avatar avatar--sm">CG</div>
-      </div>
-    </header>
-
-    <main class="content">
-      <router-outlet />
-    </main>
+    <span class="navbar-text small text-secondary">Sesión 1 · RF-01 a RF-04</span>
   </div>
+</nav>
 
-  <!-- TOASTS -->
-  <div class="toasts" role="status" aria-live="polite">
-    @for (t of ui.toasts(); track t.id) {
-      <div class="toast" [class]="'toast toast--' + t.kind" (click)="ui.dismiss(t.id)">
-        <span class="toast__dot"></span>
-        <p>{{ t.mensaje }}</p>
-        <button class="toast__x" aria-label="Cerrar">×</button>
-      </div>
-    }
-  </div>
-</div>
+<!-- Contenido de cada pantalla -->
+<main class="container py-4">
+  <router-outlet />
+</main>

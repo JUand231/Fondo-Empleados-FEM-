@@ -1,0 +1,71 @@
+/* Estilos globales del proyecto FEM (Bootstrap 5 + acento violeta suave) */
+
+:root {
+  --fem-violeta: #6c5ce7;
+  --fem-fondo: #f5f5f8;
+}
+
+body {
+  background-color: var(--fem-fondo);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* El acento violeta en botones primarios y enlaces */
+.btn-primary {
+  --bs-btn-bg: var(--fem-violeta);
+  --bs-btn-border-color: var(--fem-violeta);
+  --bs-btn-hover-bg: #5a4ad4;
+  --bs-btn-hover-border-color: #5a4ad4;
+  --bs-btn-active-bg: #5243c4;
+  --bs-btn-active-border-color: #5243c4;
+}
+
+a {
+  color: var(--fem-violeta);
+}
+
+/* Tarjeta blanca plana para las tablas y formularios */
+.panel {
+  background: #fff;
+  border: 1px solid #e8e8ef;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+/* Cabecera de pantalla: título + acciones a la derecha */
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-head h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.page-head p {
+  margin: 0.25rem 0 0;
+  color: #6c6c80;
+  font-size: 0.9rem;
+}
+
+/* Celda numérica alineada a la derecha (salarios) */
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Badges de estado activo/inactivo */
+.badge-activo {
+  background-color: #e7f7ef;
+  color: #0b7052;
+}
+
+.badge-inactivo {
+  background-color: #fdecec;
+  color: #b02a37;
+}
