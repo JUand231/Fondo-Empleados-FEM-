@@ -20,9 +20,9 @@
     <div class="banner anim-in">
       <span class="icon-chip icon-chip--warn">!</span>
       <div>
-        <strong>Backend sin conexión</strong>
-        Sin afiliaciones ni préstamos no hay nada que descontar. Arranca Spring Boot
-        en http://localhost:8080.
+        <strong>Sin conexión con el servidor</strong>
+        No se pudieron cargar los datos para descontar. Revisa que el servicio
+        esté encendido.
       </div>
     </div>
   }
@@ -69,8 +69,8 @@
 
     @if (!yaGenerado()) {
       <div class="note" style="margin-top: 14px">
-        <strong>Vista previa:</strong> al generar, el backend guarda estos
-        descuentos. Solo entran los préstamos
+        <strong>Vista previa:</strong> al generar, estos descuentos quedan
+        guardados. Solo entran los préstamos
         <strong>aprobados o en pago</strong> con libranza activa; las
         solicitudes pendientes de firma no generan cuota.
       </div>

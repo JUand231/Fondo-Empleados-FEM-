@@ -24,8 +24,8 @@
     <section class="panel anim-in">
       <div class="empty">
         <span class="icon-chip">📡</span>
-        <h3>Sin conexión con el backend</h3>
-        <p>No se pudo consultar http://localhost:8080.</p>
+        <h3>Sin conexión con el servidor</h3>
+        <p>No se pudo consultar la información. Revisa que el servicio esté encendido.</p>
         <button class="btn btn-primary mt-2" type="button" (click)="recargar()">Reintentar</button>
       </div>
     </section>
@@ -142,7 +142,7 @@
 
       <div class="note mt-2">
         @if (superaLimite()) {
-          Supera el 50 % del salario: el backend rechazaría una nueva
+          Supera el 50 % del salario: se rechazaría una nueva
           solicitud de préstamo.
         } @else {
           Dentro del límite: este afiliado podría solicitar un préstamo

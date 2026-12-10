@@ -142,8 +142,8 @@
           [class.status--off]="conexion.enLinea() === false"
           [title]="
             conexion.enLinea() === false
-              ? 'El backend no responde en http://localhost:8080'
-              : 'Estado de la API REST'
+              ? 'Sin conexión con el servidor'
+              : 'Estado de la conexión'
           "
         >
           <span

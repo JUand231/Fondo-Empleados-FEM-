@@ -19,9 +19,9 @@
     <div class="banner anim-in">
       <span class="icon-chip icon-chip--warn">!</span>
       <div>
-        <strong>Backend sin conexión</strong>
-        No se pudo leer el préstamo ni su plan de pagos. Arranca Spring Boot en
-        http://localhost:8080.
+        <strong>Sin conexión con el servidor</strong>
+        No se pudo cargar el préstamo ni su plan de pagos. Revisa que el servicio
+        esté encendido.
       </div>
     </div>
   }
@@ -231,8 +231,8 @@
           </div>
 
           <div class="note" style="margin-top: 14px">
-            El código se genera con <span class="mono">SecureRandom</span>, se envía por
-            WhatsApp y solo puede usarse una vez.
+            El código de verificación se envía por WhatsApp y solo puede
+            usarse una vez.
           </div>
         </section>
       </div>
@@ -263,7 +263,7 @@
             @if (cargando()) {
               Generando la tabla de amortización…
             } @else {
-              El backend genera una fila por mes al crear el préstamo.
+              El plan de pagos se crea junto con el préstamo.
             }
           </p>
         </div>
