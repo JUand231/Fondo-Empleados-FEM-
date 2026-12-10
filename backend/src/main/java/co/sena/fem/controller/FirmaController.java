@@ -19,7 +19,7 @@ public class FirmaController {
 
     private final FirmaService service;
 
-    // Canal activo: 'simulado' o 'callmebot' (application.properties)
+    // Canal activo: 'simulado', 'callmebot' o 'twilio' (application.properties)
     @Value("${fem.whatsapp.proveedor:simulado}")
     private String proveedor;
 
@@ -47,7 +47,7 @@ public class FirmaController {
 
         // Modo simulado: el codigo se devuelve para mostrarlo en pantalla
         // (el WhatsApp "llega" a la consola del servidor). En modo real
-        // (callmebot) esta clave NO existe: el codigo solo viaja al celular.
+        // (callmebot/twilio) esta clave NO existe: el codigo solo viaja al celular.
         if ("simulado".equals(proveedor)) {
             respuesta.put("codigoSimulado", firma.getCodigoOtp());
         }

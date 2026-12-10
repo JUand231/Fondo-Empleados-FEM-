@@ -15,6 +15,9 @@
 	<description>API REST del Fondo de Empleados - Taller SENA ADSO</description>
 	<properties>
 		<java.version>21</java.version>
+		<!-- Clase principal: la usa NetBeans al ejecutar (exec-maven-plugin)
+		     y spring-boot-maven-plugin al empaquetar. -->
+		<start-class>co.sena.fem.FemApplication</start-class>
 	</properties>
 	<dependencies>
 		<dependency>

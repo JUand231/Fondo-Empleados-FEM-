@@ -76,6 +76,10 @@ El backend no guarda secretos en el código (se leen con `${...:valor}`):
 | `FEM_DB_USER` | usuario de MySQL | `root` |
 | `FEM_DB_PASSWORD` | contraseña de MySQL | *(vacío)* |
 | `FEM_WHATSAPP_APIKEY` | CallMeBot (solo modo real) | — |
+| `FEM_WHATSAPP_HABILITADO` | habilita el envío real (`callmebot` / `twilio`) | `false` |
+| `FEM_TWILIO_ACCOUNT_SID` | Twilio: Account SID (solo modo real) | — |
+| `FEM_TWILIO_AUTH_TOKEN` | Twilio: Auth Token (solo modo real) | — |
+| `FEM_TWILIO_WHATSAPP_FROM` | Twilio: número origen, ej. `whatsapp:+14155238886` | — |
 
 Ver `backend/.env.example`.
 
@@ -148,12 +152,13 @@ Las reglas están **solo en la capa de servicio** (requisito del taller).
 ## Configuración de WhatsApp
 
 El canal de mensajería está desacoplado detrás de la interfaz `WhatsAppService`,
-con dos implementaciones que se cambian **sin tocar código**:
+con tres implementaciones que se cambian **sin tocar código**:
 
 | Implementación | Cuándo se usa | Cómo activarla |
 |---|---|---|
 | `SimuladoWhatsAppService` | Demostraciones / sin internet | `fem.whatsapp.proveedor=simulado` (por defecto) |
 | `CallMeBotWhatsAppService` | Envío real de WhatsApp | `fem.whatsapp.proveedor=callmebot` + apikey |
+| `TwilioWhatsAppService` | Envío real de WhatsApp vía Twilio | `fem.whatsapp.proveedor=twilio` + credenciales Twilio |
 
 Para usar CallMeBot real:
 
@@ -162,9 +167,28 @@ Para usar CallMeBot real:
 3. Definir en `application.properties` o por variable de entorno:
    ```
    fem.whatsapp.proveedor=callmebot
+   fem.whatsapp.habilitado=true
    fem.whatsapp.apikey=<tu-apikey>
    fem.gerente.telefono=573001112233
    ```
+
+Para usar Twilio real:
+
+1. Crear una cuenta en <https://www.twilio.com> y activar el canal de WhatsApp
+   (sandbox `+1 415 523 8886` de pruebas o un número Business propio).
+2. Copiar el **Account SID** y el **Auth Token** desde la consola de Twilio.
+3. Definir en `application.properties` o por variables de entorno:
+   ```
+   fem.whatsapp.proveedor=twilio
+   fem.whatsapp.habilitado=true
+   fem.twilio.account-sid=<tu-account-sid>
+   fem.twilio.auth-token=<tu-auth-token>
+   fem.twilio.whatsapp.from=whatsapp:+14155238886
+   fem.gerente.telefono=573001112233
+   ```
+   > En modo Twilio el código OTP **no** se devuelve en la respuesta
+   > (`codigoSimulado` no existe): solo llega al celular, igual que en un
+   > entorno productivo.
 
 ## Consultas de verificación
 
@@ -251,7 +275,7 @@ mvnw spring-boot:run          # levantar API en :8080
 | Backend | Spring Boot 4.2.0 · Spring Data JPA · Validation |
 | BD | MySQL (XAMPP / phpMyAdmin) |
 | PDF | OpenPDF |
-| WhatsApp | CallMeBot (o modo simulado) |
+| WhatsApp | Twilio · CallMeBot (o modo simulado) |
 
 ## Entregables (checklist)
 

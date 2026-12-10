@@ -16,7 +16,7 @@
 | ORM / DAO | **Spring Data JPA (Hibernate)** | El DAO viene resuelto: consultas parametrizadas automáticas (cumple el requisito de «prohibido concatenar SQL»). |
 | Base de datos | **MySQL (XAMPP) — BD `fem`** | Exigido por el taller (MySQL/PostgreSQL) y **ya tienes XAMPP con MySQL funcionando**. Se administra desde **phpMyAdmin**. |
 | Generación PDF | **OpenPDF** | Librería Java libre (licencia LGPL). *iText es AGPL: te obligaría a publicar tu código; por eso OpenPDF.* |
-| WhatsApp | **CallMeBot (real) o modo simulado** | El taller permite simular. Lo resolvemos con **una interfaz `WhatsAppService` y dos implementaciones**, que cambias con una propiedad en `application.properties`. |
+| WhatsApp | **Twilio o CallMeBot (real), o modo simulado** | El taller permite simular. Lo resolvemos con **una interfaz `WhatsAppService` y tres implementaciones**, que cambias con una propiedad en `application.properties`. |
 | Control de versiones | **Git + GitHub** | Exigido: mínimo 12 commits descriptivos. |
 
 ### Respuestas a tus dudas
@@ -62,7 +62,7 @@ Para nada, si ya elegimos Java. Node/Express **no es una pieza adicional**: es *
 │                            │                            │           │
 │              ┌─────────────▼──────────┐    ┌────────────▼────────┐  │
 │              │ WhatsAppService        │    │ MySQL (BD `fem`)    │  │
-│              │ (CallMeBot | Simulado) │    │                     │  │
+│              │ (Twilio|CallMeBot|Simulado) │    │                     │  │
 │              └────────────────────────┘    └─────────────────────┘  │
 │              ┌────────────────────────┐                             │
 │              │ PdfService (OpenPDF)   │                             │
@@ -93,7 +93,7 @@ fem-fondo-empleados/
 │       ├── FemApplication.java
 │       ├── controller/           ← solo HTTP (DTOs de entrada/salida)
 │       ├── service/              ★ reglas de negocio (RN-01..RN-11)
-│       │   └── impl/             ← WhatsAppService: CallMeBot / Simulado
+│       │   └── impl/             ← WhatsAppService: Twilio / CallMeBot / Simulado
 │       ├── repository/           ← interfaces JPA (DAO)
 │       ├── model/                ← entidades JPA (tablas)
 │       ├── dto/                  ← objetos de entrada/salida
@@ -397,7 +397,7 @@ solicitado ──(2 firmas)──▶ aprobado ──(primer descuento nómina)�
 
 ### Sesión 4 — Firma OTP por WhatsApp y doble firma ⭐ (la sesión clave)
 - [ ] Tablas `firma` y `solicitud_actualizacion` + `FirmaService` (RN-06, RN-11)
-- [ ] `WhatsAppService` con implementación **simulada** y **CallMeBot** (Anexo A.1) — cambiar con una propiedad
+- [ ] `WhatsAppService` con implementación **simulada**, **CallMeBot** y **Twilio** (Anexo A.1) — cambiar con una propiedad
 - [ ] `ActualizacionService` (RF-13 → RF-16, RN-07): el cambio solo se aplica al firmar
 - [ ] `PrestamoService`: doble firma → **RN-08** → `aprobado`
 - [ ] `PdfService` con OpenPDF: pagaré con datos, plan de pagos y bloque de firmas (nombre, fecha/hora, código) → RF-24
