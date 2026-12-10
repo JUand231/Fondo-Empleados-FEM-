@@ -31,6 +31,9 @@ descuentos por nómina y **firma digital OTP por WhatsApp (doble firma)**.
 **Requisitos funcionales:** 24/24 implementados en el backend (22 obligatorios + 2 deseables).
 **Reglas de negocio:** 11/11 implementadas en la capa de servicio.
 
+**Máquina de estados del préstamo:** `solicitado` →(2 firmas)→ `aprobado` →(primer descuento de nómina)→ `en pago` →(todas las cuotas pagadas)→ `pagado`.
+Al generar la nómina de un período, cada cuota descontada se marca como **pagada** en el plan y el préstamo avanza de estado automáticamente.
+
 ## Requisitos
 
 | Herramienta | Versión |
@@ -49,6 +52,7 @@ fem-fondo-empleados/
 ├── frontend/   ← Angular 22 — interfaz de usuario (design system propio)
 ├── sql/        ← script de creación de BD (10 tablas) + 4 consultas
 ├── docs/       ← plan de desarrollo y diseño de interfaz
+├── evidencias/ ← PDF del pagaré firmado y capturas del taller
 └── README.md
 ```
 
@@ -96,23 +100,29 @@ Todas bajo `/api`; errores en español: `{ "mensaje": "...", "campo": "..." }`.
 | PUT | `/api/empleados/{id}` | Editar |
 | DELETE | `/api/empleados/{id}` | Inactivar (borrado lógico) |
 | GET/POST | `/api/cargos` | Listar y crear cargos |
+| GET/PUT | `/api/cargos/{id}` | Consultar y editar cargo |
 
 ### Fondo (afiliación y ahorro)
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/afiliaciones` | Afiliados activos |
 | POST | `/api/afiliaciones` | Afiliar (un empleado = una afiliación) |
+| DELETE | `/api/afiliaciones/{id}` | Retirar afiliación |
 | GET | `/api/afiliaciones/empleado/{id}/estado-cuenta` | **Estado de cuenta** (saldo + préstamos vigentes) |
 | POST | `/api/aportes` | Registrar aporte (actualiza `saldo_ahorro`) |
-| GET | `/api/tipos-prestamo` | Los 4 tipos parametrizados |
+| GET | `/api/aportes/periodo/{periodo}` | Aportes de un período |
 
 ### Préstamos
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/prestamos` | Listar |
+| GET/POST | `/api/tipos-prestamo` | Listar y crear tipos (monto/plazo/tasa — RF-08) |
+| GET/PUT | `/api/tipos-prestamo/{id}` | Consultar y editar un tipo |
+| GET | `/api/prestamos` | Listar (filtros `?estado=&empleado=`) |
+| GET | `/api/prestamos/{id}` | Detalle del préstamo |
 | POST | `/api/prestamos` | Solicitar (calcula cuota y plan de pagos) |
 | GET | `/api/prestamos/simular?empleado=1&tipo=2&monto=5000000&plazo=36` | Simulador en vivo (no guarda) |
 | GET | `/api/prestamos/{id}/plan` | Tabla de amortización |
+| PATCH | `/api/prestamos/{id}/descuento-nomina` | Marcar/desmarcar libranza (`{"descuentaNomina":true}` — RF-12) |
 | GET | `/api/prestamos/{id}/pagare` | **Descargar pagaré en PDF** |
 
 ### Firma digital OTP
@@ -122,13 +132,16 @@ Todas bajo `/api`; errores en español: `{ "mensaje": "...", "campo": "..." }`.
 | POST | `/api/prestamos/{id}/firmar` | Verificar OTP (`{"firmante":"...","codigo":"123456"}`) |
 | GET | `/api/prestamos/{id}/firmas` | Estado de las dos firmas |
 | POST | `/api/actualizaciones` | Proponer cambio de datos (queda pendiente de firma) |
+| GET | `/api/actualizaciones?estado=pendiente` | Cola de cambios pendientes de firma |
 | POST | `/api/actualizaciones/{id}/aplicar` | Firmar con OTP y aplicar el cambio |
+| POST | `/api/actualizaciones/{id}/rechazar` | Rechazar un cambio propuesto |
 
 ### Nómina y reportes
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/api/nomina/generar` | `{"periodo":"2026-12"}` — genera descuentos (idempotente) |
+| POST | `/api/nomina/generar` | `{"periodo":"2026-12"}` — genera descuentos, **paga las cuotas** y actualiza el estado del préstamo (idempotente) |
 | GET | `/api/nomina/{periodo}/reporte` | Descuentos por empleado + total recaudado |
+| GET | `/api/nomina/{periodo}/descuentos` | Listado crudo de descuentos del período |
 | GET | `/api/reportes/prestamos` | Préstamos por tipo y estado |
 
 ## Dónde vive cada regla de negocio
@@ -284,6 +297,6 @@ mvnw spring-boot:run          # levantar API en :8080
 - [x] `README.md` con descripción, requisitos e instalación
 - [ ] Modelo entidad-relación en `/docs`
 - [ ] Capturas de evidencia del flujo OTP
-- [ ] PDF del préstamo firmado dentro del repo
+- [x] PDF del préstamo firmado — [`evidencias/pagare-prestamo-1.pdf`](evidencias/pagare-prestamo-1.pdf)
 - [x] ≥ 12 commits descriptivos en GitHub
 - [ ] Capturas en el README
