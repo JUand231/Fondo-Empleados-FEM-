@@ -67,14 +67,7 @@
       </button>
     </div>
 
-    @if (yaGenerado()) {
-      <div class="note note--ok" style="margin-top: 14px">
-        Los descuentos del período <strong>{{ periodo() }}</strong> ya están en la
-        BD. La tabla muestra el reporte real de GET /api/nomina/{{
-          periodo()
-        }}/reporte. Cada período se genera una sola vez.
-      </div>
-    } @else {
+    @if (!yaGenerado()) {
       <div class="note" style="margin-top: 14px">
         <strong>Vista previa:</strong> al generar, el backend guarda estos
         descuentos. Solo entran los préstamos
