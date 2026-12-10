@@ -1,0 +1,140 @@
+<div class="page">
+  <!-- ============ ENCABEZADO ============ -->
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">Firma con código OTP</div>
+      <h1>Firma digital</h1>
+      <p>
+        Código de 6 dígitos enviado por WhatsApp · vigencia de 10 minutos ·
+        máximo 3 intentos.
+      </p>
+    </div>
+    <a class="btn btn-ghost-link" [routerLink]="volver()">← Volver al documento</a>
+  </div>
+
+  <!-- ============ SIN DOCUMENTO ============ -->
+  @if (sinDocumento()) {
+    <div class="banner banner--info anim-in">
+      <span class="icon-chip icon-chip--info">i</span>
+      <div>
+        <strong>No hay un documento para firmar</strong>
+        Abre un préstamo de la cartera y pulsa «Enviar código por WhatsApp»; esa
+        acción te lleva aquí con el documento y el firmante.
+        <a routerLink="/prestamos" style="display: block; margin-top: 4px">Ir a la cartera →</a>
+      </div>
+    </div>
+  }
+
+  <!-- ============ TARJETA DE FIRMA ============ -->
+  <section class="panel auth-card anim-in anim-1">
+    @if (estado() === 'inicio') {
+      <!-- ---------- 1. Pedir el código ---------- -->
+      <span class="icon-chip" style="width: 56px; height: 56px; font-size: 22px; margin-bottom: 14px">✎</span>
+      <div class="panel-title" style="margin-bottom: 6px">
+        <h2>Firmar con código de seguridad</h2>
+      </div>
+      <p class="mute" style="max-width: 42ch; margin: 0 auto 18px">
+        Enviaremos un código de 6 dígitos al celular registrado para
+        <strong>{{ documento() }}</strong> como <strong>{{ quienFirma() }}</strong>.
+      </p>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-lg btn-block"
+        [disabled]="sinDocumento() || enviando()"
+        (click)="enviar()"
+      >
+        {{ enviando() ? 'Enviando código…' : 'Enviar código por WhatsApp' }}
+      </button>
+
+      <div class="note" style="margin-top: 18px; text-align: left">
+        <strong>Modo de prueba:</strong> el código aparecerá en pantalla para
+        que puedas registrarlo.
+        <button type="button" class="btn btn-link btn-sm p-0" (click)="avisoDeDemo()">¿Por qué?</button>
+      </div>
+    }
+
+    @if (estado() === 'enviado') {
+      <!-- ---------- 2. Digitar el código ---------- -->
+      <div class="panel-title" style="margin-bottom: 4px">
+        <h2>Ingresa el código</h2>
+        <span class="reloj">⏱ {{ reloj() }}</span>
+      </div>
+      <p class="mute" style="margin: 0 0 16px">
+        {{ documento() }} · {{ quienFirma() }}
+      </p>
+
+      @if (codigoDemo()) {
+        <div class="wa">
+          <div class="wa__head">
+            <span class="wa__dot"></span>
+            WhatsApp · FEM
+          </div>
+          <div class="wa__bubble">
+            Su código FEM es <strong class="mono">{{ codigoDemo() }}</strong>
+            <span class="wa__hora">ahora ✓✓</span>
+          </div>
+        </div>
+      }
+
+      <!-- casillas -->
+      <div class="otp" [style.margin-top]="'18px'">
+        @for (d of digitos(); track $index; let i = $index) {
+          <input
+            #casilla
+            type="text"
+            inputmode="numeric"
+            maxlength="1"
+            autocomplete="one-time-code"
+            [value]="d"
+            [class.is-filled]="d !== ''"
+            [class.is-error]="hayError()"
+            [attr.aria-label]="'Dígito ' + (i + 1)"
+            (input)="alEscribir(i, $event)"
+            (keydown)="alRetroceder(i, $event)"
+            (paste)="alPegar($event)"
+          />
+        }
+      </div>
+
+      @if (mensaje()) {
+        <p class="otp__mensaje" [class.otp__mensaje--error]="hayError()">{{ mensaje() }}</p>
+      } @else {
+        <p class="mute" style="margin: 14px 0 0">3 intentos como máximo.</p>
+      }
+
+      <div class="stack" style="gap: 10px; margin-top: 18px">
+        <button type="button" class="btn btn-primary btn-lg btn-block" (click)="verificar()">
+          Firmar documento
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-block" (click)="reenviar()">
+          Reenviar código
+        </button>
+      </div>
+    }
+
+    @if (estado() === 'verificado') {
+      <!-- ---------- 3. Firma registrada ---------- -->
+      <span class="exito__check">✓</span>
+      <div class="panel-title" style="justify-content: center; margin: 14px 0 6px">
+        <h2>Firma registrada</h2>
+      </div>
+      <p class="mute" style="max-width: 42ch; margin: 0 auto 6px">
+        Se firmó <strong>{{ documento() }}</strong> como
+        <strong>{{ quienFirma() }}</strong>.
+      </p>
+      <p class="mono" style="font-size: 12.5px; color: var(--text-mute); margin: 0 0 20px">
+        {{ hoy() }}
+      </p>
+
+      <div class="note note--ok" style="text-align: left">
+        Si este era el último firmante, el documento queda aprobado con la
+        doble firma.
+      </div>
+
+      <button type="button" class="btn btn-primary btn-lg btn-block" style="margin-top: 16px" (click)="volverAlDocumento()">
+        Volver al documento
+      </button>
+    }
+  </section>
+</div>

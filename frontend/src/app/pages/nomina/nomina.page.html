@@ -1,0 +1,181 @@
+<div class="page">
+  <!-- ============ ENCABEZADO ============ -->
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">Descuentos por período</div>
+      <h1>Nómina</h1>
+      <p>
+        Aportes al fondo y cuotas de los préstamos aprobados que se descuentan
+        en un solo período.
+      </p>
+    </div>
+    <div class="row" style="gap: 8px">
+      <a class="btn btn-outline-secondary" routerLink="/fondo">Ver fondo</a>
+      <a class="btn btn-outline-secondary" routerLink="/prestamos">Ver préstamos</a>
+    </div>
+  </div>
+
+  <!-- ============ AVISO SIN CONEXIÓN ============ -->
+  @if (sinBackend()) {
+    <div class="banner anim-in">
+      <span class="icon-chip icon-chip--warn">!</span>
+      <div>
+        <strong>Sin conexión con el servidor</strong>
+        No se pudieron cargar los datos para descontar. Revisa que el servicio
+        esté encendido.
+      </div>
+    </div>
+  }
+
+  <!-- ============ BARRA DEL PERÍODO ============ -->
+  <section class="panel anim-in anim-1">
+    <div class="row-between">
+      <div style="display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap">
+        <div>
+          <label class="form-label" for="periodoNomina">Período</label>
+          <input
+            id="periodoNomina"
+            type="month"
+            class="form-control"
+            [value]="periodo()"
+            (change)="setPeriodo($any($event.target).value)"
+          />
+        </div>
+        <span
+          class="badge-estado"
+          [class.badge-firmado]="yaGenerado()"
+          [class.badge-pendiente]="!yaGenerado()"
+          style="margin-bottom: 8px"
+        >
+          {{ yaGenerado() ? 'Período generado' : 'Pendiente de generar' }}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-lg"
+        [disabled]="cargando() || filas().length === 0 || generando()"
+        (click)="generar()"
+      >
+        @if (generando()) {
+          Generando…
+        } @else if (yaGenerado()) {
+          Período ya generado
+        } @else {
+          Generar descuentos
+        }
+      </button>
+    </div>
+
+    @if (!yaGenerado()) {
+      <div class="note" style="margin-top: 14px">
+        <strong>Vista previa:</strong> al generar, estos descuentos quedan
+        guardados. Solo entran los préstamos
+        <strong>aprobados o en pago</strong> con libranza activa; las
+        solicitudes pendientes de firma no generan cuota.
+      </div>
+    }
+  </section>
+
+  <!-- ============ INDICADORES ============ -->
+  <div class="kpi-grid anim-in anim-2">
+    <article class="kpi kpi--info">
+      <div class="kpi__top">
+        <span class="kpi__label">Aportes del período</span>
+        <span class="icon-chip icon-chip--info">◍</span>
+      </div>
+      <span class="kpi__value kpi__value--sm">{{ totalAportes() | currency: 'COP': 'symbol': '1.0-0' }}</span>
+      <span class="kpi__meta">ahorro de <strong>{{ filas().length }}</strong> afiliados</span>
+    </article>
+
+    <article class="kpi kpi--warn">
+      <div class="kpi__top">
+        <span class="kpi__label">Cuotas de préstamos</span>
+        <span class="icon-chip icon-chip--warn">◷</span>
+      </div>
+      <span class="kpi__value kpi__value--sm">{{ totalCuotas() | currency: 'COP': 'symbol': '1.0-0' }}</span>
+      <span class="kpi__meta">
+        <strong>{{ conCuotas() }}</strong> empleado(s) con cuota activa
+      </span>
+    </article>
+
+    <article class="kpi kpi--ok">
+      <div class="kpi__top">
+        <span class="kpi__label">Total a descontar</span>
+        <span class="icon-chip icon-chip--ok">$</span>
+      </div>
+      <span class="kpi__value kpi__value--sm">{{ totalDescuentos() | currency: 'COP': 'symbol': '1.0-0' }}</span>
+      <span class="kpi__meta">aportes + cuotas del período {{ periodo() }}</span>
+    </article>
+  </div>
+
+  <!-- ============ REPORTE ============ -->
+  <section class="panel anim-in anim-3">
+    <div class="panel-title">
+      <h2><span class="dot"></span>Descuentos por empleado</h2>
+      <span class="section-title">Por empleado</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Empleado</th>
+            <th scope="col" class="num">Aporte</th>
+            <th scope="col" class="num">Cuotas</th>
+            <th scope="col" class="num">Total descuento</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.idEmpleado) {
+            <tr>
+              <td>
+                <div style="display: flex; align-items: center; gap: 4px">
+                  <span class="avatar">{{ iniciales(f) }}</span>
+                  <span class="cell-2">
+                    <strong>{{ f.nombre }}</strong>
+                    <small class="mono">CC {{ f.documento }}</small>
+                  </span>
+                </div>
+              </td>
+              <td class="num mono">{{ f.aporte | currency: 'COP': 'symbol': '1.0-0' }}</td>
+              <td class="num mono">
+                @if (f.cuotas > 0) {
+                  {{ f.cuotas | currency: 'COP': 'symbol': '1.0-0' }}
+                } @else {
+                  —
+                }
+              </td>
+              <td class="num cell-main mono">{{ f.total | currency: 'COP': 'symbol': '1.0-0' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">
+                <div class="empty">
+                  <span class="icon-chip">$</span>
+                  @if (cargando()) {
+                    <p style="margin: 0">Calculando la nómina…</p>
+                  } @else {
+                    <h3>Sin afiliados para descontar</h3>
+                    <p>Afilia empleados en «Fondo y aportes» para generar la nómina.</p>
+                    <a class="btn btn-sm btn-primary" routerLink="/fondo">Ir al fondo</a>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+        @if (filas().length > 0) {
+          <tfoot>
+            <tr>
+              <td>{{ yaGenerado() ? 'Totales del período (BD)' : 'Totales proyectados' }}</td>
+              <td class="num mono">{{ totalAportes() | currency: 'COP': 'symbol': '1.0-0' }}</td>
+              <td class="num mono">{{ totalCuotas() | currency: 'COP': 'symbol': '1.0-0' }}</td>
+              <td class="num mono">{{ totalDescuentos() | currency: 'COP': 'symbol': '1.0-0' }}</td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,256 @@
+<div class="page">
+  <!-- ============ AVISO SIN CONEXIÓN ============ -->
+  @if (sinBackend()) {
+    <div class="banner anim-in">
+      <span class="icon-chip icon-chip--warn">!</span>
+      <div>
+        <strong>No se pudo conectar con el servidor</strong>
+        Revisa que el servicio esté encendido e inténtalo de nuevo. Mientras
+        tanto, las pantallas muestran su estado vacío.
+      </div>
+    </div>
+  }
+
+  <!-- ============ BIENVENIDA ============ -->
+  <section class="hero anim-in">
+    <div>
+      <span class="hero__kicker">Fondo de Empleados · Taller ADSO</span>
+      <h1 class="hero__title">{{ saludo() }}, Sofía</h1>
+      <p class="hero__sub">
+        Administra la afiliación, los préstamos y los descuentos por nómina del fondo,
+        y aprueba cada documento con firma digital por código OTP.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn-white" routerLink="/prestamos/nuevo">＋ Nueva solicitud</a>
+        <a class="btn btn-white" routerLink="/fondo">Registrar aporte</a>
+        <a class="btn btn-white" routerLink="/nomina">Generar nómina</a>
+      </div>
+    </div>
+
+    <div class="hero__aside">
+      <span class="hero__aside-value mono">{{ pendientesFirma().length }}</span>
+      <span class="hero__aside-label">documento(s) esperando firma</span>
+      <a class="hero__aside-link" routerLink="/prestamos">Ver la cartera →</a>
+    </div>
+  </section>
+
+  <!-- ============ INDICADORES ============ -->
+  <div class="kpi-grid anim-in anim-1">
+    <article class="kpi">
+      <div class="kpi__top">
+        <span class="kpi__label">Empleados activos</span>
+        <span class="icon-chip">👥</span>
+      </div>
+      <span class="kpi__value">
+        @if (cargando()) { — } @else { {{ activos() }} }
+      </span>
+      <span class="kpi__meta">
+        de <strong>{{ empleados().length }}</strong> registrados en la BD
+      </span>
+    </article>
+
+    <article class="kpi kpi--info">
+      <div class="kpi__top">
+        <span class="kpi__label">Afiliados al fondo</span>
+        <span class="icon-chip icon-chip--info">◍</span>
+      </div>
+      <span class="kpi__value">
+        @if (cargando()) { — } @else { {{ afiliados() }} }
+      </span>
+      <span class="kpi__meta">
+        aporte mensual <strong>{{ aporteMensual() | currency: 'COP': 'symbol': '1.0-0' }}</strong>
+      </span>
+    </article>
+
+    <article class="kpi kpi--ok">
+      <div class="kpi__top">
+        <span class="kpi__label">Saldo del fondo</span>
+        <span class="icon-chip icon-chip--ok">$</span>
+      </div>
+      <span class="kpi__value kpi__value--sm">
+        @if (cargando()) { — } @else { {{ saldoFondo() | currency: 'COP': 'symbol': '1.0-0' }} }
+      </span>
+      <span class="kpi__meta">ahorro acumulado de los afiliados</span>
+    </article>
+
+    <article class="kpi kpi--warn">
+      <div class="kpi__top">
+        <span class="kpi__label">Cartera vigente</span>
+        <span class="icon-chip icon-chip--warn">◷</span>
+      </div>
+      <span class="kpi__value kpi__value--sm">
+        @if (cargando()) { — } @else { {{ cartera() | currency: 'COP': 'symbol': '1.0-0' }} }
+      </span>
+      <span class="kpi__meta">
+        <strong>{{ vigentes().length }}</strong> préstamo(s) sin pagar
+      </span>
+    </article>
+  </div>
+
+  <!-- ============ GRÁFICO + COLA DE FIRMAS ============ -->
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <section class="panel anim-in anim-2" style="height: 100%">
+        <div class="panel-title">
+          <h2><span class="dot"></span>Cartera por tipo de préstamo</h2>
+          <span class="section-title">Distribución</span>
+        </div>
+
+        @if (cargando()) {
+          <p class="mute" style="margin: 0">Calculando la cartera…</p>
+        } @else if (carteraPorTipo().length === 0) {
+          <div class="empty" style="padding: 30px 16px">
+            <span class="icon-chip">◔</span>
+            <h3>Sin préstamos registrados</h3>
+            <p>Cuando haya solicitudes aparecerá aquí la distribución por tipo.</p>
+            <a class="btn btn-sm btn-primary" routerLink="/prestamos/nuevo">Solicitar préstamo</a>
+          </div>
+        } @else {
+          <div class="bars">
+            @for (fila of carteraPorTipo(); track fila.nombre; let i = $index) {
+              <div class="bars__row">
+                <span class="bars__label">{{ fila.nombre }}</span>
+                <span class="bars__track">
+                  <span
+                    class="bars__fill"
+                    [class.bars__fill--c1]="i % 4 === 0"
+                    [class.bars__fill--c2]="i % 4 === 1"
+                    [class.bars__fill--c3]="i % 4 === 2"
+                    [class.bars__fill--c4]="i % 4 === 3"
+                    [style.width.%]="fila.porcentaje"
+                  ></span>
+                </span>
+                <span class="bars__value">{{ fila.monto | currency: 'COP': 'symbol': '1.0-0' }}</span>
+              </div>
+            }
+          </div>
+
+          <hr class="divider" />
+          <div class="row-between">
+            <span class="mute">Total de la cartera vigente</span>
+            <strong class="mono">{{ cartera() | currency: 'COP': 'symbol': '1.0-0' }}</strong>
+          </div>
+        }
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="panel anim-in anim-3" style="height: 100%">
+        <div class="panel-title">
+          <h2><span class="dot dot--warn"></span>Esperando firma</h2>
+          <span class="section-title">Doble firma</span>
+        </div>
+
+        @if (cargando()) {
+          <p class="mute" style="margin: 0">Consultando la cola…</p>
+        } @else if (pendientesFirma().length === 0) {
+          <div class="empty" style="padding: 30px 16px">
+            <span class="icon-chip icon-chip--ok">✓</span>
+            <h3>Nada pendiente por firmar</h3>
+            <p>Todos los documentos tienen sus dos firmas.</p>
+          </div>
+        } @else {
+          <div class="stack" style="gap: 10px">
+            @for (p of pendientesFirma(); track p.idPrestamo) {
+              <button type="button" class="quick__item" style="width: 100%; text-align: left" (click)="verPrestamo(p)">
+                <span class="avatar">{{ iniciales(p.empleado) }}</span>
+                <span class="cell-2">
+                  <strong>{{ p.empleado.nombres }} {{ p.empleado.apellidos }}</strong>
+                  <small>{{ p.tipo.nombre }} · {{ p.monto | currency: 'COP': 'symbol': '1.0-0' }}</small>
+                </span>
+                <span
+                  class="firmas-chip"
+                  [class.firmas-chip--ok]="firmasDe(p) === 2"
+                  style="margin-left: auto"
+                >
+                  {{ firmasDe(p) }}/2
+                </span>
+              </button>
+            }
+          </div>
+          <hr class="divider" />
+          <a class="btn btn-sm btn-outline-secondary" routerLink="/prestamos">Ver todos los préstamos</a>
+        }
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ FLUJO + ACCESOS ============ -->
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <section class="panel anim-in anim-3">
+        <div class="panel-title">
+          <h2><span class="dot"></span>Cómo se aprueba un préstamo</h2>
+          <span class="section-title">Flujo OTP</span>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <span class="step__num">1</span>
+            <div>
+              <div class="step__title">Solicitud con simulación en vivo</div>
+              <div class="step__desc">Se calcula la cuota y se valida el 50 % del salario.</div>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step__num">2</span>
+            <div>
+              <div class="step__title">Código OTP al empleado</div>
+              <div class="step__desc">6 dígitos por WhatsApp, vigencia de 10 minutos, un solo uso.</div>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step__num">3</span>
+            <div>
+              <div class="step__title">Código OTP a la gerente</div>
+              <div class="step__desc">3 intentos máximo; si se agotan se pide un código nuevo.</div>
+            </div>
+          </div>
+          <div class="step step--done">
+            <span class="step__num">4</span>
+            <div>
+              <div class="step__title">Préstamo aprobado</div>
+              <div class="step__desc">Solo con las DOS firmas queda en estado «aprobado» y entra a nómina.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="panel anim-in anim-4" style="height: 100%">
+        <div class="panel-title">
+          <h2><span class="dot"></span>Accesos rápidos</h2>
+        </div>
+
+        <div class="quick">
+          <a class="quick__item" routerLink="/empleados/nuevo">
+            <span class="icon-chip">＋</span>
+            Registrar un empleado
+            <span class="quick__arrow">→</span>
+          </a>
+          <a class="quick__item" routerLink="/fondo">
+            <span class="icon-chip icon-chip--info">◍</span>
+            Afiliar y registrar aportes
+            <span class="quick__arrow">→</span>
+          </a>
+          <a class="quick__item" routerLink="/prestamos/nuevo">
+            <span class="icon-chip">◔</span>
+            Simular un préstamo
+            <span class="quick__arrow">→</span>
+          </a>
+          <a class="quick__item" routerLink="/firmar">
+            <span class="icon-chip icon-chip--warn">✎</span>
+            Firmar con código OTP
+            <span class="quick__arrow">→</span>
+          </a>
+          <a class="quick__item" routerLink="/nomina">
+            <span class="icon-chip icon-chip--ok">$</span>
+            Generar descuentos de nómina
+            <span class="quick__arrow">→</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

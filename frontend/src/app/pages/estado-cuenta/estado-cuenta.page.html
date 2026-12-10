@@ -1,0 +1,248 @@
+<div class="page">
+  <!-- ============ ENCABEZADO ============ -->
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">Sesión 2</div>
+      <h1>Estado de cuenta</h1>
+      <p>Saldo de ahorro, historial de aportes y préstamos vigentes del afiliado.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" routerLink="/fondo">Volver al fondo</a>
+      <a class="btn btn-outline-secondary" routerLink="/empleados">Empleados</a>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <section class="panel anim-in">
+      <div class="empty">
+        <span class="icon-chip">⏳</span>
+        <h3>Cargando estado de cuenta…</h3>
+        <p>Consultando el saldo y los préstamos del afiliado.</p>
+      </div>
+    </section>
+  } @else if (sinBackend()) {
+    <section class="panel anim-in">
+      <div class="empty">
+        <span class="icon-chip">📡</span>
+        <h3>Sin conexión con el servidor</h3>
+        <p>No se pudo consultar la información. Revisa que el servicio esté encendido.</p>
+        <button class="btn btn-primary mt-2" type="button" (click)="recargar()">Reintentar</button>
+      </div>
+    </section>
+  } @else if (sinAfiliacion()) {
+    <section class="panel anim-in">
+      <div class="empty">
+        <span class="icon-chip">🤝</span>
+        <h3>El empleado aún no está afiliado</h3>
+        <p>Afílialo desde «Fondo y aportes» para ver su estado de cuenta.</p>
+        <a class="btn btn-primary mt-2" routerLink="/fondo">Ir a Fondo y aportes</a>
+      </div>
+    </section>
+  } @else {
+    <!-- ============ FICHA DEL EMPLEADO ============ -->
+    <section class="panel anim-in anim-1 mb-3">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <span class="avatar avatar--lg">{{ iniciales() }}</span>
+        <div class="flex-grow-1">
+          <h2 class="mb-0">{{ titulo() }}</h2>
+          <p class="mute mb-0">
+            {{ empleado()?.documento }} · {{ empleado()?.cargo?.nombre ?? '—' }} ·
+            {{ empleado()?.celular }}
+          </p>
+        </div>
+        <div class="text-end">
+          <span class="kicker">Salario base</span>
+          <div class="cell-main">
+            {{ empleado()?.salario | currency: 'COP': 'symbol': '1.0-0' }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INDICADORES ============ -->
+    <div class="kpi-grid anim-in anim-2">
+      <article class="kpi kpi--ok">
+        <div class="kpi__top">
+          <span class="kpi__label">Saldo de ahorro</span>
+          <span class="icon-chip icon-chip--ok">$</span>
+        </div>
+        <span class="kpi__value kpi__value--sm">
+          {{ saldoAhorro() | currency: 'COP': 'symbol': '1.0-0' }}
+        </span>
+        <span class="kpi__meta">ahorro acumulado del afiliado</span>
+      </article>
+
+      <article class="kpi">
+        <div class="kpi__top">
+          <span class="kpi__label">Aporte mensual</span>
+          <span class="icon-chip">🤝</span>
+        </div>
+        <span class="kpi__value kpi__value--sm">
+          {{ aporteMensual() | currency: 'COP': 'symbol': '1.0-0' }}
+        </span>
+        <span class="kpi__meta">se descuenta en cada nómina</span>
+      </article>
+
+      <article class="kpi">
+        <div class="kpi__top">
+          <span class="kpi__label">Total aportes</span>
+          <span class="icon-chip">📅</span>
+        </div>
+        <span class="kpi__value kpi__value--sm">
+          {{ totalAportes() | currency: 'COP': 'symbol': '1.0-0' }}
+        </span>
+        <span class="kpi__meta">{{ aportes().length }} período(s) registrados</span>
+      </article>
+
+      <article class="kpi kpi--warn">
+        <div class="kpi__top">
+          <span class="kpi__label">Cuotas vigentes</span>
+          <span class="icon-chip icon-chip--warn">💳</span>
+        </div>
+        <span class="kpi__value kpi__value--sm">
+          {{ cuotasVigentes() | currency: 'COP': 'symbol': '1.0-0' }}
+        </span>
+        <span class="kpi__meta">{{ prestamosVigentes().length }} préstamo(s) sin pagar</span>
+      </article>
+    </div>
+
+    <!-- ============ CAPACIDAD DE ENDEUDAMIENTO ============ -->
+    <section class="panel anim-in anim-3 mb-3">
+      <div class="panel-title">
+        <h2><span class="dot"></span>Capacidad de endeudamiento</h2>
+        <span class="mono mute">aporte + cuotas ≤ 50 % del salario</span>
+      </div>
+
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <span class="mute">
+          Aporte {{ aporteMensual() | currency: 'COP': 'symbol': '1.0-0' }} + cuotas
+          {{ cuotasVigentes() | currency: 'COP': 'symbol': '1.0-0' }} =
+          <strong>{{ cargaMensual() | currency: 'COP': 'symbol': '1.0-0' }}</strong>
+        </span>
+        <span class="mute">
+          Límite 50 %:
+          <strong>{{ limite50() | currency: 'COP': 'symbol': '1.0-0' }}</strong>
+        </span>
+      </div>
+
+      <div
+        class="progress mt-2"
+        role="progressbar"
+        [attr.aria-valuenow]="porcentajeCarga()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div
+          class="progress-bar"
+          [class.bg-danger]="superaLimite()"
+          [class.bg-success]="!superaLimite()"
+          [style.width.%]="porcentajeCarga()"
+        ></div>
+      </div>
+
+      <div class="note mt-2">
+        @if (superaLimite()) {
+          Supera el 50 % del salario: se rechazaría una nueva
+          solicitud de préstamo.
+        } @else {
+          Dentro del límite: este afiliado podría solicitar un préstamo
+          adicional.
+        }
+      </div>
+    </section>
+
+    <div class="row g-3">
+      <!-- ============ APORTES ============ -->
+      <div class="col-lg-6">
+        <section class="panel panel--flush anim-in anim-3">
+          <div class="panel-title">
+            <h2><span class="dot"></span>Historial de aportes</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Período</th>
+                  <th scope="col" class="num">Monto</th>
+                  <th scope="col" class="num">Registrado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of aportes(); track a.idAporte) {
+                  <tr>
+                    <td class="cell-main mono">{{ a.periodo }}</td>
+                    <td class="num cell-main">
+                      {{ a.monto | currency: 'COP': 'symbol': '1.0-0' }}
+                    </td>
+                    <td class="num mute">{{ a.fechaRegistro | date: 'dd/MM/yyyy' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3">
+                      <div class="empty">
+                        <span class="icon-chip">📅</span>
+                        <h3>Sin aportes registrados</h3>
+                        <p>Registra el primer aporte desde «Fondo y aportes».</p>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ PRÉSTAMOS VIGENTES ============ -->
+      <div class="col-lg-6">
+        <section class="panel panel--flush anim-in anim-4">
+          <div class="panel-title">
+            <h2><span class="dot"></span>Préstamos vigentes</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Préstamo</th>
+                  <th scope="col" class="num">Cuota</th>
+                  <th scope="col" class="num">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of prestamosVigentes(); track p.idPrestamo) {
+                  <tr>
+                    <td class="cell-main">
+                      <a [routerLink]="['/prestamos', p.idPrestamo]">
+                        #{{ p.idPrestamo }} · {{ p.tipo?.nombre }}
+                      </a>
+                      <div class="mute small">
+                        {{ p.monto | currency: 'COP': 'symbol': '1.0-0' }} ·
+                        {{ p.plazoMeses }} meses
+                      </div>
+                    </td>
+                    <td class="num cell-main">
+                      {{ p.cuotaMensual | currency: 'COP': 'symbol': '1.0-0' }}
+                    </td>
+                    <td class="num">
+                      <span class="badge text-bg-light mono">{{ p.estado }}</span>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3">
+                      <div class="empty">
+                        <span class="icon-chip">📄</span>
+                        <h3>Sin préstamos vigentes</h3>
+                        <p>Este afiliado no tiene deuda con el fondo.</p>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+</div>
