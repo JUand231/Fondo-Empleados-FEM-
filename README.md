@@ -295,7 +295,7 @@ mvnw spring-boot:run          # levantar API en :8080
 - [x] Código fuente completo y organizado por capas
 - [x] `sql/script-creacion.sql` + `sql/consultas.sql` (4 consultas)
 - [x] `README.md` con descripción, requisitos e instalación
-- [ ] Modelo entidad-relación en `/docs`
+- [x] Modelo entidad-relación — [`evidencias/MER-FEM.pdf`](evidencias/MER-FEM.pdf)
 - [ ] Capturas de evidencia del flujo OTP
 - [x] PDF del préstamo firmado — [`evidencias/pagare-prestamo-1.pdf`](evidencias/pagare-prestamo-1.pdf)
 - [x] ≥ 12 commits descriptivos en GitHub
