@@ -2,7 +2,7 @@
   <!-- ============ ENCABEZADO ============ -->
   <div class="page-head anim-in">
     <div>
-      <div class="kicker">RF-01 · RF-03 · RF-04 — Base confiable de datos</div>
+      <div class="kicker">Base confiable de datos</div>
       <h1>Empleados</h1>
       <p>Consulta, registra y actualiza los datos personales de los afiliados.</p>
     </div>
@@ -29,7 +29,7 @@
         <span class="icon-chip icon-chip--ok">✓</span>
       </div>
       <span class="kpi__value">{{ activos() }}</span>
-      <span class="kpi__meta">pueden solicitar préstamos (RN-02)</span>
+      <span class="kpi__meta">pueden solicitar préstamos</span>
     </article>
 
     <article class="kpi kpi--danger">
@@ -38,7 +38,7 @@
         <span class="icon-chip icon-chip--danger">⏸</span>
       </div>
       <span class="kpi__value">{{ inactivos() }}</span>
-      <span class="kpi__meta">borrado lógico, conserva el historial (RF-04)</span>
+      <span class="kpi__meta">borrado lógico, conserva el historial</span>
     </article>
   </div>
 
@@ -121,6 +121,12 @@
                 </span>
               </td>
               <td class="text-end cell-actions">
+                <a
+                  class="btn btn-sm btn-outline-secondary me-1"
+                  [routerLink]="['/empleados', e.idEmpleado, 'estado-cuenta']"
+                >
+                  Estado
+                </a>
                 <button
                   type="button"
                   class="btn btn-sm btn-outline-secondary me-1"

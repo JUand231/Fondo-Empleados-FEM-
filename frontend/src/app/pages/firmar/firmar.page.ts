@@ -10,22 +10,33 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 import Swal from 'sweetalert2';
-import { FirmaService, Firmante } from '../../services/firma.service';
+import { ApiService } from '../../services/api.service';
+import { ConexionService } from '../../services/conexion.service';
+import { Firmante } from '../../models/firma';
 
 /** Estados de la pantalla de firma. */
 type EstadoFirma = 'inicio' | 'enviado' | 'verificado';
 
+/** Vigencia del OTP en el backend (RN-06: 10 minutos). */
+const VIGENCIA_SEGUNDOS = 600;
+
 /**
  * Firma digital con código OTP por WhatsApp (RF-14 a RF-20).
  *
- * Flujo: enviar código → el usuario digita los 6 dígitos → validar →
- * firma registrada. Reglas aplicadas por FirmaService:
- *   RN-06 código de 6 dígitos, un solo uso, vigencia de 10 minutos;
- *   RN-11 3 intentos como máximo; luego hay que pedir un código nuevo.
+ * Todo el código vive en el BACKEND (FirmaService):
+ *   RF-14  POST /api/prestamos/{id}/firmas      → genera y envía el OTP
+ *   RF-15  POST /api/prestamos/{id}/firmar      → verifica y firma
+ *   RF-16  GET  /api/prestamos/{id}/firmas      → registro de firmas
+ *   RF-15  POST /api/actualizaciones/{id}/aplicar → aplica los datos (RN-07)
  *
- * En modo simulado el código se muestra en pantalla (evidencia para la
- * captura del taller) en vez de llegar por WhatsApp.
+ * RN-06 código de 6 dígitos, un solo uso, 10 minutos de vigencia.
+ * RN-11 3 intentos; a la 3a falla el backend emite y reenvía OTRO código
+ *       (el mensaje con el código nuevo llega en la alerta del interceptor).
+ *
+ * En modo simulado el backend devuelve `codigoSimulado` para mostrarlo en
+ * pantalla (evidencia del taller).
  */
 @Component({
   selector: 'app-firmar',
@@ -36,7 +47,8 @@ type EstadoFirma = 'inicio' | 'enviado' | 'verificado';
 export class FirmarPage implements OnInit, OnDestroy {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly servicio = inject(FirmaService);
+  private readonly api = inject(ApiService);
+  protected readonly conexion = inject(ConexionService);
 
   @ViewChildren('casilla') private casillas?: QueryList<ElementRef<HTMLInputElement>>;
 
@@ -47,7 +59,7 @@ export class FirmarPage implements OnInit, OnDestroy {
   protected readonly volver = signal('/prestamos');
 
   protected readonly estado = signal<EstadoFirma>('inicio');
-  /** Código generado en modo simulado (para que el aprendiz pueda verlo). */
+  /** Código recibido del backend en modo simulado (para mostrarlo). */
   protected readonly codigoDemo = signal<string | null>(null);
   /** Las 6 casillas del código. */
   protected readonly digitos = signal<string[]>(['', '', '', '', '', '']);
@@ -56,6 +68,8 @@ export class FirmarPage implements OnInit, OnDestroy {
   protected readonly hayError = signal(false);
   /** Minutos:segundos restantes del código. */
   protected readonly restante = signal(0);
+  /** true mientras el backend confirma el envío. */
+  protected readonly enviando = signal(false);
 
   /** true cuando no se recibió ningún documento por la URL. */
   protected readonly sinDocumento = signal(false);
@@ -67,17 +81,29 @@ export class FirmarPage implements OnInit, OnDestroy {
       const ref = q['ref'];
       this.sinDocumento.set(!ref);
       this.docTipo.set(String(q['doc'] ?? 'prestamo'));
-      this.referencia.set(String(ref ?? 'demo'));
+      this.referencia.set(String(ref ?? ''));
       this.firmante.set(q['firmante'] === 'gerente' ? 'gerente' : 'empleado');
       this.volver.set(String(q['volver'] ?? '/prestamos'));
 
-      this.estado.set('inicio');
-      this.codigoDemo.set(null);
+      clearInterval(this.intervalo);
       this.digitos.set(['', '', '', '', '', '']);
       this.mensaje.set('');
       this.hayError.set(false);
       this.restante.set(0);
-      clearInterval(this.intervalo);
+      this.enviando.set(false);
+
+      // El OTP de una actualización se genera al proponer el cambio (RF-14):
+      // llega por la URL y aquí solo se muestra y se verifica.
+      const codigo = q['codigo'] ? String(q['codigo']) : '';
+      if (this.docTipo() === 'actualizacion' && ref) {
+        this.codigoDemo.set(codigo || null);
+        this.estado.set('enviado');
+        this.arrancarReloj(VIGENCIA_SEGUNDOS);
+        this.restantarActualizacion(Number(ref));
+      } else {
+        this.codigoDemo.set(null);
+        this.estado.set('inicio');
+      }
     });
   }
 
@@ -112,34 +138,65 @@ export class FirmarPage implements OnInit, OnDestroy {
 
   /* -------------------------- acciones ----------------------- */
 
-  /** RN-06: genera el código y arranca la vigencia de 10 minutos. */
+  /**
+   * RF-14 / RF-18 / RF-19: pide el código al backend, que lo genera,
+   * lo guarda como 'pendiente' y lo envía por WhatsApp.
+   */
   enviar(): void {
-    const codigo = this.servicio.generarCodigo(this.docTipo(), this.referencia(), this.firmante());
-    this.codigoDemo.set(codigo);
-    this.estado.set('enviado');
-    this.mensaje.set('');
-    this.hayError.set(false);
-    this.digitos.set(['', '', '', '', '', '']);
-    this.restante.set(600);
+    if (this.sinDocumento()) return;
 
-    clearInterval(this.intervalo);
-    this.intervalo = setInterval(() => {
-      const restante = this.restante() - 1;
-      this.restante.set(restante);
-      if (restante <= 0) {
-        clearInterval(this.intervalo);
-        this.mensaje.set('El código venció. Solicita uno nuevo.');
+    // Una actualización ya tiene su código (se generó al proponer el cambio)
+    if (this.docTipo() === 'actualizacion') {
+      if (this.codigoDemo()) {
+        this.estado.set('enviado');
+        this.arrancarReloj(VIGENCIA_SEGUNDOS);
+      } else {
+        this.mensaje.set(
+          'El código se generó al proponer el cambio. Si lo perdiste, vuelve a editar los datos del empleado.',
+        );
         this.hayError.set(true);
       }
-    }, 1000);
+      return;
+    }
+
+    this.enviando.set(true);
+    this.api.solicitarFirma(Number(this.referencia()), this.firmante()).subscribe({
+      next: (respuesta) => {
+        this.enviando.set(false);
+        this.codigoDemo.set(respuesta.codigoSimulado ?? null);
+        this.estado.set('enviado');
+        this.mensaje.set('');
+        this.hayError.set(false);
+        this.digitos.set(['', '', '', '', '', '']);
+        this.arrancarReloj(VIGENCIA_SEGUNDOS);
+        this.conexion.marcarEnLinea();
+      },
+      error: () => {
+        this.enviando.set(false);
+        this.conexion.marcarSinConexion();
+      },
+    });
   }
 
-  /** Pide un código nuevo (reinicia los intentos). */
+  /** Pide un código nuevo al backend (invalida el anterior). */
   reenviar(): void {
+    if (this.docTipo() === 'actualizacion') {
+      Swal.fire({
+        icon: 'info',
+        title: 'Código de la actualización',
+        text: 'Este código se emitió al proponer el cambio de datos. Si fallaste 3 veces, el backend emite uno nuevo y lo muestra en la alerta.',
+        confirmButtonText: 'Entendido',
+      });
+      return;
+    }
     this.enviar();
   }
 
-  /** RN-06/RN-11: valida el código escrito. */
+  /**
+   * RF-15 / RF-20: verifica el código con el backend.
+   *  - préstamo → firma del empleado o de la gerente (RN-08 al completar las 2)
+   *  - actualización → aplica los cambios sobre el empleado (RN-07)
+   */
   verificar(): void {
     const codigo = this.digitos().join('');
     if (codigo.length < 6) {
@@ -148,28 +205,30 @@ export class FirmarPage implements OnInit, OnDestroy {
       return;
     }
 
-    const resultado = this.servicio.validar(
-      this.docTipo(),
-      this.referencia(),
-      this.firmante(),
-      codigo,
-    );
+    const id = Number(this.referencia());
+    const peticion: Observable<unknown> =
+      this.docTipo() === 'actualizacion'
+        ? this.api.aplicarActualizacion(id, codigo)
+        : this.api.firmarPrestamo(id, this.firmante(), codigo);
 
-    if (resultado.ok) {
-      clearInterval(this.intervalo);
-      this.estado.set('verificado');
-      this.mensaje.set('');
-      this.hayError.set(false);
-      return;
-    }
-
-    // Error: marca las casillas y limpia el código escrito
-    this.mensaje.set(resultado.mensaje);
-    this.hayError.set(true);
-    setTimeout(() => this.digitos.set(['', '', '', '', '', '']), 350);
-    setTimeout(() => {
-      this.enfocar(0);
-    }, 400);
+    peticion.subscribe({
+      next: () => {
+        clearInterval(this.intervalo);
+        this.estado.set('verificado');
+        this.mensaje.set('');
+        this.hayError.set(false);
+        this.conexion.marcarEnLinea();
+      },
+      // Los 400 (código incorrecto, vencido, 3 intentos) los pinta el
+      // interceptor con el mensaje exacto del backend.
+      error: () => {
+        this.mensaje.set('Revisa el código e inténtalo de nuevo.');
+        this.hayError.set(true);
+        setTimeout(() => this.digitos.set(['', '', '', '', '', '']), 350);
+        setTimeout(() => this.enfocar(0), 400);
+        this.conexion.marcarEnLinea();
+      },
+    });
   }
 
   /** Vuelve a la pantalla de origen con la firma ya puesta. */
@@ -233,12 +292,51 @@ export class FirmarPage implements OnInit, OnDestroy {
     casilla?.nativeElement.select?.();
   }
 
-  /** Cierra la alerta de éxito del taller. */
+  /** Arranca el contador regresivo de vigencia (RN-06: 10 minutos). */
+  private arrancarReloj(segundos: number): void {
+    clearInterval(this.intervalo);
+    this.restante.set(segundos);
+    this.intervalo = setInterval(() => {
+      const restante = this.restante() - 1;
+      this.restante.set(restante);
+      if (restante <= 0) {
+        clearInterval(this.intervalo);
+        this.mensaje.set('El código venció. Solicita uno nuevo.');
+        this.hayError.set(true);
+      }
+    }, 1000);
+  }
+
+  /**
+   * Ajusta el reloj con la vigencia REAL de la solicitud: el código de una
+   * actualización se emitió al proponer el cambio, no ahora.
+   */
+  private restantarActualizacion(id: number): void {
+    this.api.obtenerActualizacion(id, true).subscribe({
+      next: (solicitud) => {
+        const creado = new Date(String(solicitud.creadoEl).replace(' ', 'T')).getTime();
+        if (Number.isNaN(creado)) return;
+        const transcurridos = Math.floor((Date.now() - creado) / 1000);
+        const restante = VIGENCIA_SEGUNDOS - transcurridos;
+        if (restante <= 0) {
+          clearInterval(this.intervalo);
+          this.restante.set(0);
+          this.mensaje.set('El código venció. Vuelve a editar los datos para emitir uno nuevo.');
+          this.hayError.set(true);
+        } else {
+          this.restante.set(restante);
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  /** Cierra la alerta de demo del taller. */
   avisoDeDemo(): void {
     Swal.fire({
       icon: 'info',
       title: 'Modo simulado',
-      text: 'El código se muestra en pantalla porque WhatsApp aún no está conectado (FEM_WHATSAPP_PROVIDER=simulado).',
+      text: 'WhatsApp está en modo simulado (fem.whatsapp.proveedor=simulado): el código se muestra en pantalla en lugar de llegar al celular. Con la apikey real el OTP solo viaja por WhatsApp.',
       confirmButtonText: 'Entendido',
     });
   }

@@ -2,7 +2,7 @@
   <!-- ============ ENCABEZADO ============ -->
   <div class="page-head anim-in">
     <div>
-      <div class="kicker">RF-14 a RF-20 — Firma con código OTP</div>
+      <div class="kicker">Firma con código OTP</div>
       <h1>Firma digital</h1>
       <p>
         Código de 6 dígitos enviado por WhatsApp · vigencia de 10 minutos ·
@@ -38,8 +38,13 @@
         <strong>{{ documento() }}</strong> como <strong>{{ quienFirma() }}</strong>.
       </p>
 
-      <button type="button" class="btn btn-primary btn-lg btn-block" [disabled]="sinDocumento()" (click)="enviar()">
-        Enviar código por WhatsApp
+      <button
+        type="button"
+        class="btn btn-primary btn-lg btn-block"
+        [disabled]="sinDocumento() || enviando()"
+        (click)="enviar()"
+      >
+        {{ enviando() ? 'Enviando código…' : 'Enviar código por WhatsApp' }}
       </button>
 
       <div class="note" style="margin-top: 18px; text-align: left">
@@ -59,17 +64,19 @@
         {{ documento() }} · {{ quienFirma() }}
       </p>
 
-      <!-- mensaje de WhatsApp simulado -->
-      <div class="wa">
-        <div class="wa__head">
-          <span class="wa__dot"></span>
-          WhatsApp · FEM (simulado)
+      <!-- mensaje de WhatsApp simulado (solo cuando el backend lo devuelve) -->
+      @if (codigoDemo()) {
+        <div class="wa">
+          <div class="wa__head">
+            <span class="wa__dot"></span>
+            WhatsApp · FEM (simulado)
+          </div>
+          <div class="wa__bubble">
+            Su código FEM es <strong class="mono">{{ codigoDemo() }}</strong>
+            <span class="wa__hora">ahora ✓✓</span>
+          </div>
         </div>
-        <div class="wa__bubble">
-          Su código FEM es <strong class="mono">{{ codigoDemo() }}</strong>
-          <span class="wa__hora">ahora ✓✓</span>
-        </div>
-      </div>
+      }
 
       <!-- casillas -->
       <div class="otp" [style.margin-top]="'18px'">
@@ -94,7 +101,7 @@
       @if (mensaje()) {
         <p class="otp__mensaje" [class.otp__mensaje--error]="hayError()">{{ mensaje() }}</p>
       } @else {
-        <p class="mute" style="margin: 14px 0 0">3 intentos como máximo (RN-11).</p>
+        <p class="mute" style="margin: 14px 0 0">3 intentos como máximo.</p>
       }
 
       <div class="stack" style="gap: 10px; margin-top: 18px">
@@ -123,7 +130,7 @@
 
       <div class="note note--ok" style="text-align: left">
         Si este era el último firmante, el documento queda aprobado con la
-        doble firma (RN-08).
+        doble firma.
       </div>
 
       <button type="button" class="btn btn-primary btn-lg btn-block" style="margin-top: 16px" (click)="volverAlDocumento()">

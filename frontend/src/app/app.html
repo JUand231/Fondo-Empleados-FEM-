@@ -76,6 +76,15 @@
           </svg>
           <span>Nueva solicitud</span>
         </a>
+        <a class="nav__link" routerLink="/tipos-prestamo" routerLinkActive="is-active" (click)="cerrarSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+            <circle cx="9" cy="6" r="2" />
+            <circle cx="15" cy="12" r="2" />
+            <circle cx="8" cy="18" r="2" />
+          </svg>
+          <span>Tipos de préstamo</span>
+        </a>
       </div>
 
       <!-- ---------- Firma y nómina ---------- -->
@@ -98,17 +107,6 @@
         </a>
       </div>
     </nav>
-
-    <!-- tarjeta informativa -->
-    <div class="side-card">
-      <div style="display: flex; gap: 10px; align-items: flex-start">
-        <span class="icon-chip">✎</span>
-        <div>
-          <strong style="font-size: 13.5px">Firma digital OTP</strong>
-          <p class="mute" style="margin: 2px 0 0">Código por WhatsApp · doble firma (empleado + gerente)</p>
-        </div>
-      </div>
-    </div>
 
     <!-- usuario -->
     <div class="user">

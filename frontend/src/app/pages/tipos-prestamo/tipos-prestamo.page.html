@@ -1,0 +1,205 @@
+<div class="page">
+  <!-- ============ ENCABEZADO ============ -->
+  <div class="page-head anim-in">
+    <div>
+      <div class="kicker">Sesión 2</div>
+      <h1>Tipos de préstamo</h1>
+      <p>
+        Parametriza los 4 tipos del fondo: monto máximo, plazo máximo y tasa de
+        interés. Estos valores se usan para rechazar solicitudes que los
+        superen.
+      </p>
+    </div>
+    <a class="btn btn-outline-secondary" routerLink="/prestamos/nuevo">Nueva solicitud</a>
+  </div>
+
+  <!-- ============ INDICADORES ============ -->
+  <div class="kpi-grid anim-in anim-1">
+    <article class="kpi">
+      <div class="kpi__top">
+        <span class="kpi__label">Tipos parametrizados</span>
+        <span class="icon-chip">📋</span>
+      </div>
+      <span class="kpi__value">{{ totalTipos() }}</span>
+      <span class="kpi__meta">vehículo, libre, educativo y libranza</span>
+    </article>
+
+    <article class="kpi kpi--ok">
+      <div class="kpi__top">
+        <span class="kpi__label">Tasa mensual promedio</span>
+        <span class="icon-chip icon-chip--ok">%</span>
+      </div>
+      <span class="kpi__value kpi__value--sm">{{ tasaPromedio() }} %</span>
+      <span class="kpi__meta">se congela al momento de solicitar</span>
+    </article>
+
+    <article class="kpi kpi--warn">
+      <div class="kpi__top">
+        <span class="kpi__label">Monto máximo del catálogo</span>
+        <span class="icon-chip icon-chip--warn">$</span>
+      </div>
+      <span class="kpi__value kpi__value--sm">
+        {{ montoMaximo() | currency: 'COP': 'symbol': '1.0-0' }}
+      </span>
+      <span class="kpi__meta">tope superior para cualquier solicitud</span>
+    </article>
+  </div>
+
+  <div class="row g-3">
+    <!-- ============ Formulario (crear / editar) ============ -->
+    <div class="col-lg-4">
+      <section class="panel anim-in anim-2">
+        <div class="panel-title">
+          <h2><span class="dot"></span>{{ editandoId() ? 'Editar tipo' : 'Nuevo tipo' }}</h2>
+          <span class="icon-chip">{{ editandoId() ? '✎' : '＋' }}</span>
+        </div>
+
+        <form (submit)="$event.preventDefault(); guardar()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="nombreTipo">Nombre *</label>
+            <input
+              id="nombreTipo"
+              type="text"
+              class="form-control"
+              [class.is-invalid]="errorDe('nombre')"
+              placeholder="Vehículo"
+              [value]="borrador().nombre"
+              (input)="setNombre($any($event.target).value)"
+            />
+            @if (errorDe('nombre'); as error) {
+              <div class="invalid-feedback" style="display: block">{{ error }}</div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="montoMax">Monto máximo *</label>
+            <input
+              id="montoMax"
+              type="number"
+              class="form-control"
+              [class.is-invalid]="errorDe('montoMax')"
+              min="0"
+              step="100000"
+              placeholder="20000000"
+              [value]="borrador().montoMax || ''"
+              (input)="setMontoMax($any($event.target).value)"
+            />
+            @if (errorDe('montoMax'); as error) {
+              <div class="invalid-feedback" style="display: block">{{ error }}</div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="plazoMax">Plazo máximo (meses) *</label>
+            <input
+              id="plazoMax"
+              type="number"
+              class="form-control"
+              [class.is-invalid]="errorDe('plazoMax')"
+              min="1"
+              max="120"
+              placeholder="36"
+              [value]="borrador().plazoMax || ''"
+              (input)="setPlazoMax($any($event.target).value)"
+            />
+            @if (errorDe('plazoMax'); as error) {
+              <div class="invalid-feedback" style="display: block">{{ error }}</div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="tasaTipo">Tasa de interés mensual (%) *</label>
+            <input
+              id="tasaTipo"
+              type="number"
+              class="form-control"
+              [class.is-invalid]="errorDe('tasa')"
+              min="0"
+              step="0.01"
+              placeholder="1.80"
+              [value]="borrador().tasa || ''"
+              (input)="setTasa($any($event.target).value)"
+            />
+            @if (errorDe('tasa'); as error) {
+              <div class="invalid-feedback" style="display: block">{{ error }}</div>
+            }
+          </div>
+
+          <div class="note">
+            Estos parámetros alimentan el simulador y la validación de las
+            solicitudes de préstamo.
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            @if (editandoId()) {
+              <button type="button" class="btn btn-outline-secondary" (click)="nuevo()">
+                Cancelar
+              </button>
+            }
+            <button type="submit" class="btn btn-primary">
+              {{ editandoId() ? 'Guardar cambios' : 'Crear tipo' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- ============ Listado ============ -->
+    <div class="col-lg-8">
+      <section class="panel panel--flush anim-in anim-3">
+        <div class="panel-title">
+          <h2><span class="dot"></span>Tipos disponibles</h2>
+          <span class="mute mono">{{ tipos().length }} en total</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Tipo</th>
+                <th scope="col" class="num">Monto máximo</th>
+                <th scope="col" class="num">Plazo máximo</th>
+                <th scope="col" class="num">Tasa mensual</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of tipos(); track t.idTipo) {
+                <tr>
+                  <td class="cell-with-avatar">
+                    <span class="avatar">{{ t.nombre.charAt(0) }}</span>
+                    <span class="cell-main">{{ t.nombre }}</span>
+                  </td>
+                  <td class="num cell-main">
+                    {{ t.montoMax | currency: 'COP': 'symbol': '1.0-0' }}
+                  </td>
+                  <td class="num cell-main">{{ t.plazoMax }} meses</td>
+                  <td class="num cell-main">{{ t.tasa }} %</td>
+                  <td class="text-end cell-actions">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="editar(t)"
+                    >
+                      Editar
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5">
+                    <div class="empty">
+                      <span class="icon-chip">📋</span>
+                      <h3>{{ cargando() ? 'Cargando tipos…' : 'Sin tipos registrados' }}</h3>
+                      <p>Crea el primero desde el formulario de la izquierda.</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

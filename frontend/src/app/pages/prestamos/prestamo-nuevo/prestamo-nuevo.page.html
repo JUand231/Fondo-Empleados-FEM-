@@ -2,11 +2,11 @@
   <!-- ============ ENCABEZADO ============ -->
   <div class="page-head anim-in">
     <div>
-      <div class="kicker">RF-09 · RF-10 — Simulador en vivo</div>
+      <div class="kicker">Simulador en vivo</div>
       <h1>Nueva solicitud de préstamo</h1>
       <p>
         La cuota y la capacidad de endeudamiento las calcula el backend
-        (RN-03, RN-04 y RN-05) mientras llenas el formulario.
+        mientras llenas el formulario.
       </p>
     </div>
     <a class="btn btn-ghost-link" routerLink="/prestamos">← Volver a la cartera</a>
@@ -31,7 +31,6 @@
       <section class="panel anim-in anim-1">
         <div class="panel-title">
           <h2><span class="dot"></span>Datos de la solicitud</h2>
-          <span class="section-title">RF-09</span>
         </div>
 
         <form (submit)="$event.preventDefault(); solicitar()" novalidate>
@@ -104,7 +103,7 @@
               />
               @if (montoExcede()) {
                 <div class="invalid-feedback" style="display: block">
-                  RN-04: el monto supera el máximo del tipo seleccionado.
+                  El monto supera el máximo del tipo seleccionado.
                 </div>
               }
             </div>
@@ -124,7 +123,7 @@
               />
               @if (plazoExcede()) {
                 <div class="invalid-feedback" style="display: block">
-                  RN-04: el plazo supera el máximo del tipo seleccionado.
+                  El plazo supera el máximo del tipo seleccionado.
                 </div>
               }
             </div>
@@ -140,7 +139,7 @@
                   (change)="setDescuentaNomina($any($event.target).checked)"
                 />
                 <label class="form-check-label" for="libranza">
-                  Descontar la cuota por nómina (libranza · RF-12)
+                  Descontar la cuota por nómina (libranza)
                 </label>
               </div>
             </div>
@@ -148,8 +147,8 @@
 
           <div class="note" style="margin-top: 16px">
             <strong>Reglas que valida el backend al solicitar:</strong>
-            RN-02 (empleado activo y afiliado) · RN-04 (límites del tipo) ·
-            RN-05 (aporte + cuotas ≤ 50 % del salario).
+            empleado activo y afiliado · límites del tipo de préstamo ·
+            aporte + cuotas ≤ 50 % del salario.
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
@@ -168,7 +167,6 @@
         <section class="panel anim-in anim-2">
           <div class="panel-title">
             <h2><span class="dot"></span>Resultado</h2>
-            <span class="section-title">RN-03</span>
           </div>
 
           @if (sinSimulacion()) {
@@ -214,7 +212,7 @@
 
             <hr class="divider" />
 
-            <!-- Capacidad de endeudamiento (RN-05) -->
+            <!-- Capacidad de endeudamiento -->
             <div class="row-between" style="margin-bottom: 8px">
               <span class="section-title">Capacidad de endeudamiento</span>
               <span class="chip chip--mono" [ngClass]="'chip--' + nivelCapacidad()">
@@ -235,7 +233,7 @@
             </div>
             <div class="meter-legend">
               <span>Compromiso actual</span>
-              <span>Tope RN-05: <strong>50 %</strong></span>
+              <span>Tope: <strong>50 %</strong></span>
             </div>
 
             <!-- Mensaje de la regla de negocio -->

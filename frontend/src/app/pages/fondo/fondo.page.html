@@ -2,7 +2,7 @@
   <!-- ============ ENCABEZADO ============ -->
   <div class="page-head anim-in">
     <div>
-      <div class="kicker">RF-05 · RF-06 · RF-07 — Ahorro de los afiliados</div>
+      <div class="kicker">Ahorro de los afiliados</div>
       <h1>Fondo y aportes</h1>
       <p>Afiliación al fondo, aporte mensual de cada empleado y saldo de ahorro acumulado.</p>
     </div>
@@ -118,7 +118,7 @@
 
             <div class="note note--ok">
               El backend incrementa <strong>saldo_ahorro</strong> del afiliado con cada aporte
-              registrado en el período (RF-06).
+              registrado en el período.
             </div>
 
             <div class="d-flex justify-content-end mt-3">
@@ -189,7 +189,7 @@
       <section class="panel anim-in anim-3">
         <div class="panel-title">
           <h2><span class="dot"></span>Afiliados al fondo</h2>
-          <span class="section-title">RF-05</span>
+          <span class="section-title">Afiliación</span>
         </div>
 
         <div class="toolbar">
@@ -233,7 +233,13 @@
                   <td class="num cell-main">{{ a.aporteMensual | currency: 'COP': 'symbol': '1.0-0' }}</td>
                   <td class="num cell-main">{{ a.saldoAhorro | currency: 'COP': 'symbol': '1.0-0' }}</td>
                   <td class="text-end cell-actions">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="paraAporte(a)">
+                    <a
+                      class="btn btn-sm btn-outline-secondary me-1"
+                      [routerLink]="['/empleados', a.empleado.idEmpleado, 'estado-cuenta']"
+                    >
+                      Estado
+                    </a>
+                    <button type="button" class="btn btn-sm btn-primary" (click)="paraAporte(a)">
                       Registrar aporte
                     </button>
                   </td>
@@ -247,7 +253,7 @@
                         <p style="margin: 0">Cargando afiliados…</p>
                       } @else {
                         <h3>Sin afiliados que mostrar</h3>
-                        <p>Afilia a un empleado desde el panel de la izquierda (RF-05).</p>
+                        <p>Afilia a un empleado desde el panel de la izquierda.</p>
                       }
                     </div>
                   </td>

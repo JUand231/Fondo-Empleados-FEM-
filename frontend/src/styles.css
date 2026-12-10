@@ -664,15 +664,6 @@ button.quick__item:hover { transform: translateX(2px); }
 }
 .nav__link:not(.is-active) .nav__count { background: #e6e6ee; color: var(--text-mute); }
 
-/* tarjeta informativa del lateral */
-.side-card {
-  padding: 13px 14px;
-  font-size: 13px;
-  background: linear-gradient(150deg, #f6f4ff, #ffffff 70%);
-  border: 1px solid var(--accent-line);
-  border-radius: 14px;
-}
-
 /* usuario en pie del lateral */
 .user {
   display: flex;

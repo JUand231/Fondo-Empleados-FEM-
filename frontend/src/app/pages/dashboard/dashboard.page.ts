@@ -3,7 +3,6 @@ import { Router, RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { ConexionService } from '../../services/conexion.service';
-import { FirmaService } from '../../services/firma.service';
 import { Afiliacion } from '../../models/afiliacion';
 import { Empleado } from '../../models/empleado';
 import { Prestamo } from '../../models/prestamo';
@@ -30,7 +29,9 @@ export class DashboardPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   protected readonly conexion = inject(ConexionService);
-  protected readonly firmas = inject(FirmaService);
+
+  /** Avance de firmas de los préstamos en 'solicitado' (id → 0/1/2). */
+  private readonly avanceFirmas = signal<Map<number, number>>(new Map());
 
   /** Datos crudos de las tres fuentes. */
   protected readonly empleados = signal<Empleado[]>([]);
@@ -56,7 +57,23 @@ export class DashboardPage implements OnInit {
       error: () => this.fallo(),
     });
     this.api.listarPrestamos(true).subscribe({
-      next: (lista) => this.ok(() => this.prestamos.set(lista)),
+      next: (lista) => {
+        this.ok(() => this.prestamos.set(lista));
+        // Firmas REALES de las solicitudes pendientes (RN-08), en silencio.
+        for (const p of lista.filter((x) => x.estado === 'solicitado' && x.idPrestamo)) {
+          this.api.estadoFirmas(p.idPrestamo!, true).subscribe({
+            next: (estado) => {
+              const actual = new Map(this.avanceFirmas());
+              actual.set(
+                p.idPrestamo!,
+                (estado.firmoEmpleado ? 1 : 0) + (estado.firmoGerente ? 1 : 0),
+              );
+              this.avanceFirmas.set(actual);
+            },
+            error: () => {},
+          });
+        }
+      },
       error: () => this.fallo(),
     });
   }
@@ -151,9 +168,10 @@ export class DashboardPage implements OnInit {
     ).toUpperCase();
   }
 
-  /** Avance de firmas de un préstamo (0, 1 o 2). */
+  /** Avance de firmas de un préstamo (0, 1 o 2) según el backend. */
   firmasDe(prestamo: Prestamo): number {
-    return this.firmas.contador('prestamo', prestamo.idPrestamo ?? 0);
+    if (!prestamo.idPrestamo) return 0;
+    return this.avanceFirmas().get(prestamo.idPrestamo) ?? 0;
   }
 
   /** Abre el detalle del préstamo. */

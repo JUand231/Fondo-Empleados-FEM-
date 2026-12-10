@@ -5,8 +5,16 @@ import { Afiliacion } from '../models/afiliacion';
 import { Aporte } from '../models/aporte';
 import { Cargo } from '../models/cargo';
 import { Empleado } from '../models/empleado';
+import { EstadoCuenta } from '../models/estado-cuenta';
+import { EstadoFirmas, Firma, Firmante } from '../models/firma';
+import {
+  ReporteNomina,
+  ReportePrestamos,
+  ResumenNomina,
+} from '../models/nomina';
 import { PlanPago } from '../models/plan-pago';
 import { Prestamo, SimulacionPrestamo } from '../models/prestamo';
+import { RespuestaSolicitud, SolicitudActualizacion } from '../models/solicitud-actualizacion';
 import { TipoPrestamo } from '../models/tipo-prestamo';
 
 /**
@@ -86,6 +94,14 @@ export class ApiService {
     return this.http.post<Afiliacion>(`${this.base}/afiliaciones`, afiliacion);
   }
 
+  /** RF-07: estado de cuenta del afiliado (saldo + préstamos vigentes). */
+  estadoCuenta(idEmpleado: number, silencioso = false): Observable<EstadoCuenta> {
+    return this.http.get<EstadoCuenta>(
+      `${this.base}/afiliaciones/empleado/${idEmpleado}/estado-cuenta`,
+      this.opciones(silencioso),
+    );
+  }
+
   /* --------------------- Fondo: aportes ------------------------ */
 
   /** RF-06: aportes registrados en un período ('AAAA-MM'). */
@@ -114,6 +130,13 @@ export class ApiService {
   /** RF-08: parámetros de los 4 tipos (monto/plazo/tasa máximos). */
   listarTiposPrestamo(silencioso = false): Observable<TipoPrestamo[]> {
     return this.http.get<TipoPrestamo[]>(`${this.base}/tipos-prestamo`, this.opciones(silencioso));
+  }
+
+  /** RF-08: crea o edita un tipo de préstamo (sin id → POST, con id → PUT). */
+  guardarTipoPrestamo(tipo: TipoPrestamo): Observable<TipoPrestamo> {
+    return tipo.idTipo
+      ? this.http.put<TipoPrestamo>(`${this.base}/tipos-prestamo/${tipo.idTipo}`, tipo)
+      : this.http.post<TipoPrestamo>(`${this.base}/tipos-prestamo`, tipo);
   }
 
   /* ------------------------ Préstamos -------------------------- */
@@ -157,5 +180,121 @@ export class ApiService {
   /** RF-09: solicita el préstamo → el backend valida RN-02/03/04/05. */
   solicitarPrestamo(prestamo: Prestamo): Observable<Prestamo> {
     return this.http.post<Prestamo>(`${this.base}/prestamos`, prestamo);
+  }
+
+  /** RF-12: marca o desmarca el descuento por nómina (libranza). */
+  cambiarDescuentoNomina(id: number, descuentaNomina: boolean): Observable<Prestamo> {
+    return this.http.patch<Prestamo>(
+      `${this.base}/prestamos/${id}/descuento-nomina`,
+      { descuentaNomina },
+    );
+  }
+
+  /* ------------------ Firma digital (RF-14 a RF-20) ------------------ */
+
+  /** Quién firmó y quién falta (RN-08: el estado real está en el backend). */
+  estadoFirmas(idPrestamo: number, silencioso = false): Observable<EstadoFirmas> {
+    return this.http.get<EstadoFirmas>(
+      `${this.base}/prestamos/${idPrestamo}/firmas`,
+      this.opciones(silencioso),
+    );
+  }
+
+  /**
+   * RF-18 / RF-19: genera el OTP y lo envía por WhatsApp.
+   * En modo simulado la respuesta trae `codigoSimulado` para mostrarlo.
+   */
+  solicitarFirma(
+    idPrestamo: number,
+    firmante: Firmante,
+    telefono?: string,
+  ): Observable<{ idFirma: number; codigoSimulado?: string; mensaje: string }> {
+    return this.http.post<{ idFirma: number; codigoSimulado?: string; mensaje: string }>(
+      `${this.base}/prestamos/${idPrestamo}/firmas`,
+      { firmante, telefono },
+    );
+  }
+
+  /** RF-20: verifica el OTP; con las DOS firmas el préstamo queda aprobado. */
+  firmarPrestamo(
+    idPrestamo: number,
+    firmante: Firmante,
+    codigo: string,
+  ): Observable<{ firmado: boolean; firmas: EstadoFirmas }> {
+    return this.http.post<{ firmado: boolean; firmas: EstadoFirmas }>(
+      `${this.base}/prestamos/${idPrestamo}/firmar`,
+      { firmante, codigo },
+    );
+  }
+
+  /* ------------- Actualización de datos con firma (RF-13 a RF-16) ------------- */
+
+  /** RF-13: propone los cambios → quedan PENDIENTES y se envía el OTP (RF-14). */
+  solicitarActualizacion(idEmpleado: number, datosNuevos: object): Observable<RespuestaSolicitud> {
+    return this.http.post<RespuestaSolicitud>(`${this.base}/actualizaciones`, {
+      idEmpleado,
+      datosNuevos: JSON.stringify(datosNuevos),
+    });
+  }
+
+  /** RF-15: con el OTP válido el backend APLICA los cambios (RN-07). */
+  aplicarActualizacion(id: number, codigo: string): Observable<SolicitudActualizacion> {
+    return this.http.post<SolicitudActualizacion>(
+      `${this.base}/actualizaciones/${id}/aplicar`,
+      { codigo },
+    );
+  }
+
+  /** Cancela la solicitud sin aplicar nada. */
+  rechazarActualizacion(id: number): Observable<SolicitudActualizacion> {
+    return this.http.post<SolicitudActualizacion>(`${this.base}/actualizaciones/${id}/rechazar`, {});
+  }
+
+  /** Solicitudes de un empleado (para mostrar "pendiente de firma"). */
+  listarActualizaciones(idEmpleado: number, silencioso = false): Observable<SolicitudActualizacion[]> {
+    return this.http.get<SolicitudActualizacion[]>(
+      `${this.base}/actualizaciones/empleado/${idEmpleado}`,
+      this.opciones(silencioso),
+    );
+  }
+
+  /** Solicitud puntual (para ajustar el reloj del OTP a su vigencia real). */
+  obtenerActualizacion(id: number, silencioso = false): Observable<SolicitudActualizacion> {
+    return this.http.get<SolicitudActualizacion>(
+      `${this.base}/actualizaciones/${id}`,
+      this.opciones(silencioso),
+    );
+  }
+
+  /* -------------------- Nómina y reportes (RF-21 a RF-23) -------------------- */
+
+  /** RF-21: genera los descuentos del período (el backend es idempotente). */
+  generarNomina(periodo: string): Observable<ResumenNomina> {
+    return this.http.post<ResumenNomina>(`${this.base}/nomina/generar`, { periodo });
+  }
+
+  /** RF-22: descuentos por empleado y total recaudado del período. */
+  reporteNomina(periodo: string, silencioso = false): Observable<ReporteNomina> {
+    return this.http.get<ReporteNomina>(
+      `${this.base}/nomina/${periodo}/reporte`,
+      this.opciones(silencioso),
+    );
+  }
+
+  /** RF-23: préstamos agrupados por tipo y estado. */
+  reportePrestamos(silencioso = false): Observable<ReportePrestamos> {
+    return this.http.get<ReportePrestamos>(
+      `${this.base}/reportes/prestamos`,
+      this.opciones(silencioso),
+    );
+  }
+
+  /* ------------------------- Documento en PDF (RF-24) ------------------------- */
+
+  /** RF-24: descarga el pagaré firmado como PDF (blob del backend). */
+  descargarPagare(idPrestamo: number): Observable<Blob> {
+    return this.http.get(`${this.base}/prestamos/${idPrestamo}/pagare`, {
+      responseType: 'blob',
+    });
   }
 }

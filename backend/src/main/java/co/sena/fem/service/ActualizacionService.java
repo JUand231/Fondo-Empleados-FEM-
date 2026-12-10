@@ -52,11 +52,18 @@ public class ActualizacionService {
     }
 
     /**
+     * Resultado del paso 1: la solicitud guardada + el OTP generado.
+     * El codigo solo se expone para que el modo SIMULADO pueda mostrarlo
+     * en pantalla (en modo real viaja unicamente por WhatsApp).
+     */
+    public record SolicitudConOtp(SolicitudActualizacion solicitud, String codigoOtp) {}
+
+    /**
      * Crea la solicitud con los cambios propuestos (NADA se aplica aun)
      * y envia el OTP por WhatsApp al empleado.
      */
     @Transactional
-    public SolicitudActualizacion solicitar(Integer idEmpleado, String datosNuevosJson) {
+    public SolicitudConOtp solicitar(Integer idEmpleado, String datosNuevosJson) {
 
         Empleado empleado = empleadoRepository.findById(idEmpleado)
                 .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
@@ -79,13 +86,13 @@ public class ActualizacionService {
         solicitud.setCreadoEl(LocalDateTime.now());
         SolicitudActualizacion guardada = repository.save(solicitud);
 
-        // OTP por WhatsApp al celular del empleado
-        firmaService.generarYEnviar("actualizacion_datos",
+        // OTP por WhatsApp al celular del empleado (RN-06: 6 digitos, 10 min)
+        var otp = firmaService.generarYEnviar("actualizacion_datos",
                 guardada.getIdActualizacion(), "empleado",
                 empleado.getCelular(),
                 "la actualizacion de sus datos personales");
 
-        return guardada;
+        return new SolicitudConOtp(guardada, otp.getCodigoOtp());
     }
 
     /**

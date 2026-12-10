@@ -19,6 +19,10 @@ public class ActualizacionController {
 
     private final ActualizacionService service;
 
+    // Canal activo: 'simulado' o 'callmebot' (application.properties)
+    @org.springframework.beans.factory.annotation.Value("${fem.whatsapp.proveedor:simulado}")
+    private String proveedor;
+
     public ActualizacionController(ActualizacionService service) {
         this.service = service;
     }
@@ -41,10 +45,22 @@ public class ActualizacionController {
 
     /** Paso 1: proponer los cambios + envio del OTP por WhatsApp. */
     @PostMapping
-    public SolicitudActualizacion solicitar(@RequestBody Map<String, Object> cuerpo) {
+    public Map<String, Object> solicitar(@RequestBody Map<String, Object> cuerpo) {
         Integer idEmpleado = Integer.valueOf(String.valueOf(cuerpo.get("idEmpleado")));
         String datosNuevos = String.valueOf(cuerpo.get("datosNuevos"));
-        return service.solicitar(idEmpleado, datosNuevos);
+
+        var resultado = service.solicitar(idEmpleado, datosNuevos);
+
+        Map<String, Object> respuesta = new java.util.LinkedHashMap<>();
+        respuesta.put("solicitud", resultado.solicitud());
+        respuesta.put("mensaje", "Codigo enviado por WhatsApp");
+
+        // Modo simulado: el codigo se muestra en pantalla (en modo real
+        // este clave no existe: el OTP solo viaja al celular del empleado).
+        if ("simulado".equals(proveedor)) {
+            respuesta.put("codigoSimulado", resultado.codigoOtp());
+        }
+        return respuesta;
     }
 
     /** Paso 2: verificar el OTP y aplicar los cambios sobre el empleado. */

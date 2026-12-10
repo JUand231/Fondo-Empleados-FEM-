@@ -46,6 +46,18 @@ public class PrestamoService {
         return planPagoRepository.findByPrestamoIdPrestamoOrderByNumero(idPrestamo);
     }
 
+    /**
+     * RF-12: marca o desmarca el descuento por nomina (libranza) de un
+     * prestamo ya creado. RN-10: solo se actualiza el flag, el prestamo
+     * jamas se elimina.
+     */
+    @Transactional
+    public Prestamo cambiarDescuentoNomina(Integer idPrestamo, boolean descuentaNomina) {
+        Prestamo prestamo = obtenerPorId(idPrestamo);
+        prestamo.setDescuentaNomina(descuentaNomina);
+        return prestamoRepository.save(prestamo);
+    }
+
     public Map<String, Object> simular(Integer idEmpleado, Integer idTipo,
             BigDecimal monto, Integer plazoMeses) {
 

@@ -40,6 +40,17 @@ public class PrestamoController {
     }
 
     /**
+     * RF-12: marcar/desmarcar el descuento por nomina (libranza).
+     * PATCH /api/prestamos/1/descuento-nomina  {"descuentaNomina": true}
+     */
+    @PatchMapping("/{id}/descuento-nomina")
+    public Prestamo cambiarDescuentoNomina(@PathVariable Integer id,
+                                           @RequestBody Map<String, Boolean> cuerpo) {
+        boolean descuenta = Boolean.TRUE.equals(cuerpo.get("descuentaNomina"));
+        return service.cambiarDescuentoNomina(id, descuenta);
+    }
+
+    /**
      * Pagaré en PDF descargable:
      * GET /api/prestamos/1/pagare
      *

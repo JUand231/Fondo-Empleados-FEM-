@@ -2,7 +2,7 @@
   <!-- ============ ENCABEZADO ============ -->
   <div class="page-head anim-in">
     <div>
-      <div class="kicker">RF-11 · RF-17 a RF-20 — Documento del préstamo</div>
+      <div class="kicker">Documento del préstamo</div>
       <h1>{{ titulo() }}</h1>
       <p>Datos del crédito, tabla de amortización y firma digital del pagaré.</p>
     </div>
@@ -42,13 +42,13 @@
       </div>
     </section>
   } @else if (prestamo(); as p) {
-    <!-- ============ APROBADO (RN-08) ============ -->
+    <!-- ============ APROBADO CON DOBLE FIRMA ============ -->
     @if (aprobado()) {
       <div class="banner banner--info anim-in" style="border-color: var(--ok-line); background: var(--ok-soft); color: #0c6f53">
         <span class="icon-chip icon-chip--ok">✓</span>
         <div>
           <strong style="color: #0a5c45">Préstamo aprobado con las dos firmas</strong>
-          RN-08: empleado y gerente firmaron con código OTP. Ya puede entrar a la nómina (RN-09).
+          Empleado y gerente firmaron con código OTP. Ya puede entrar a la nómina.
         </div>
       </div>
     }
@@ -132,7 +132,15 @@
                 <div class="kv__row">
                   <span class="kv__k">Descuento por nómina</span>
                   <span class="kv__v kv__v--text">
-                    {{ p.descuentaNomina ? 'Sí · libranza (RF-12)' : 'No' }}
+                    {{ p.descuentaNomina ? 'Sí · libranza' : 'No' }}
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary ms-2"
+                      [disabled]="guardandoLibranza()"
+                      (click)="alternarLibranza()"
+                    >
+                      {{ guardandoLibranza() ? 'Guardando…' : (p.descuentaNomina ? 'Desactivar' : 'Activar') }}
+                    </button>
                   </span>
                 </div>
                 <div class="kv__row">
@@ -180,7 +188,7 @@
               <button type="button" class="btn btn-primary btn-block" (click)="firmar('empleado')">
                 Enviar código por WhatsApp
               </button>
-              <span class="mute">6 dígitos · vigencia 10 minutos · 3 intentos (RN-06 / RN-11)</span>
+              <span class="mute">6 dígitos · vigencia 10 minutos · 3 intentos</span>
             }
           </div>
 
@@ -214,7 +222,7 @@
               </button>
               <span class="mute">
                 @if (firmo('empleado')) {
-                  Falta esta firma para aprobar el préstamo (RN-08).
+                  Falta esta firma para aprobar el préstamo.
                 } @else {
                   Se habilita cuando el empleado haya firmado.
                 }
@@ -234,7 +242,7 @@
     <section class="panel panel--flush anim-in anim-3">
       <div class="panel-title">
         <h2><span class="dot"></span>Plan de pagos</h2>
-        <span class="section-title">RF-11 · amortización francesa</span>
+        <span class="section-title">Amortización francesa</span>
       </div>
 
       <div style="padding: 0 1.35rem 14px">
@@ -255,7 +263,7 @@
             @if (cargando()) {
               Generando la tabla de amortización…
             } @else {
-              El backend genera una fila por mes al crear el préstamo (RF-11).
+              El backend genera una fila por mes al crear el préstamo.
             }
           </p>
         </div>

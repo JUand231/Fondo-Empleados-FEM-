@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CurrencyPipe, NgClass } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { ConexionService } from '../../services/conexion.service';
-import { FirmaService } from '../../services/firma.service';
+import { ReportePrestamos } from '../../models/nomina';
 import { Prestamo } from '../../models/prestamo';
 
 /** Filtros del toolbar (segmentado de estados). */
@@ -12,8 +12,11 @@ type Filtro = 'todos' | 'solicitado' | 'aprobado' | 'en_pago' | 'pagado';
 /**
  * Cartera de préstamos (RF-09, RF-23):
  * lista de todas las solicitudes con su estado, la cuota mensual y el
- * avance de las dos firmas (RN-08). El filtro por estado se aplica en la
- * pantalla sobre la lista completa.
+ * avance REAL de las dos firmas (RN-08, leído de GET /prestamos/{id}/firmas).
+ * El filtro por estado se aplica en la pantalla sobre la lista completa.
+ *
+ * RF-23: el panel inferior muestra el reporte agregado por tipo y estado
+ * (GET /api/reportes/prestamos).
  */
 @Component({
   selector: 'app-prestamos',
@@ -25,11 +28,16 @@ export class PrestamosPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   protected readonly conexion = inject(ConexionService);
-  protected readonly firmas = inject(FirmaService);
 
   protected readonly prestamos = signal<Prestamo[]>([]);
   protected readonly cargando = signal(true);
   protected readonly sinBackend = signal(false);
+
+  /** Avance de firmas por préstamo (id → 0/1/2), leído del backend. */
+  private readonly avanceFirmas = signal<Map<number, number>>(new Map());
+
+  /** Reporte RF-23: préstamos agrupados por tipo y estado. */
+  protected readonly reporte = signal<ReportePrestamos | null>(null);
 
   /** Texto del buscador (filtro local: empleado o documento). */
   protected readonly busqueda = signal('');
@@ -43,6 +51,7 @@ export class PrestamosPage implements OnInit {
         this.prestamos.set(lista);
         this.cargando.set(false);
         this.conexion.marcarEnLinea();
+        this.cargarFirmas(lista);
       },
       error: () => {
         this.cargando.set(false);
@@ -50,6 +59,44 @@ export class PrestamosPage implements OnInit {
         this.conexion.marcarSinConexion();
       },
     });
+
+    // RF-23: reporte agregado por tipo y estado (silencioso: si falla,
+    // la cartera de arriba sigue funcionando y el panel se oculta).
+    this.api.reportePrestamos(true).subscribe({
+      next: (reporte) => this.reporte.set(reporte),
+      error: () => this.reporte.set(null),
+    });
+  }
+
+  /**
+   * Pide el estado de firmas de cada préstamo (silencioso).
+   * Sin RxJS a mano: una suscripción por préstamo; la lista es corta.
+   * Si el endpoint no responde se aplica el fallback lógico: un préstamo
+   * que NO está 'solicitado' ya pasó por la doble firma (RN-08).
+   */
+  private cargarFirmas(lista: Prestamo[]): void {
+    const avance = new Map<number, number>();
+    for (const p of lista) {
+      if (!p.idPrestamo) continue;
+      const fallback = p.estado === 'solicitado' ? 0 : 2;
+      avance.set(p.idPrestamo, fallback);
+    }
+    this.avanceFirmas.set(avance);
+
+    for (const p of lista) {
+      if (!p.idPrestamo) continue;
+      this.api.estadoFirmas(p.idPrestamo, true).subscribe({
+        next: (estado) => {
+          const actual = new Map(this.avanceFirmas());
+          actual.set(
+            p.idPrestamo!,
+            (estado.firmoEmpleado ? 1 : 0) + (estado.firmoGerente ? 1 : 0),
+          );
+          this.avanceFirmas.set(actual);
+        },
+        error: () => {},
+      });
+    }
   }
 
   /** Préstamos que coinciden con la búsqueda y el estado. */
@@ -102,9 +149,10 @@ export class PrestamosPage implements OnInit {
     this.filtro.set('todos');
   }
 
-  /** Avance de firmas del préstamo (0/1/2). */
+  /** Avance de firmas del préstamo (0/1/2) según el backend. */
   firmasDe(prestamo: Prestamo): number {
-    return this.firmas.contador('prestamo', prestamo.idPrestamo ?? 0);
+    if (!prestamo.idPrestamo) return 0;
+    return this.avanceFirmas().get(prestamo.idPrestamo) ?? 0;
   }
 
   /** Abre el detalle del préstamo. */

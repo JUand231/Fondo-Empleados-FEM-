@@ -2,7 +2,7 @@
   <!-- ============ ENCABEZADO ============ -->
   <div class="page-head anim-in">
     <div>
-      <div class="kicker">RF-09 · RF-11 · RF-23 — Cartera del fondo</div>
+      <div class="kicker">Cartera del fondo</div>
       <h1>Préstamos</h1>
       <p>Solicitudes, cuotas y avance de la doble firma de cada documento.</p>
     </div>
@@ -32,7 +32,7 @@
         <span class="icon-chip">▤</span>
       </div>
       <span class="kpi__value">{{ prestamos().length }}</span>
-      <span class="kpi__meta">historial completo (RN-10: no se eliminan)</span>
+      <span class="kpi__meta">historial completo (no se eliminan)</span>
     </article>
 
     <article class="kpi kpi--warn">
@@ -41,7 +41,7 @@
         <span class="icon-chip icon-chip--warn">✎</span>
       </div>
       <span class="kpi__value">{{ pendientes() }}</span>
-      <span class="kpi__meta">solicitudes con <strong>0/2</strong> firmas (RN-08)</span>
+      <span class="kpi__meta">solicitudes con <strong>0/2</strong> firmas</span>
     </article>
 
     <article class="kpi kpi--ok">
@@ -178,4 +178,61 @@
       </table>
     </div>
   </section>
+
+  <!-- ============ REPORTE POR TIPO Y ESTADO ============ -->
+  @if (reporte(); as r) {
+    <section class="panel panel--flush anim-in anim-3">
+      <div class="panel-title">
+        <h2><span class="dot"></span>Reporte de préstamos</h2>
+        <span class="section-title">Por tipo y estado</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Tipo</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="num">Cantidad</th>
+              <th scope="col" class="num">Monto total</th>
+              <th scope="col" class="num">Cuota mensual</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (g of r.grupos; track g.tipo + g.estado) {
+              <tr>
+                <td><span class="chip chip--accent">{{ g.tipo }}</span></td>
+                <td>
+                  <span class="badge-estado" [ngClass]="'badge-estado--' + g.estado">
+                    {{ g.estado === 'en_pago' ? 'En pago' : g.estado }}
+                  </span>
+                </td>
+                <td class="num cell-main">{{ g.cantidad }}</td>
+                <td class="num cell-main">{{ g.montoTotal | currency: 'COP': 'symbol': '1.0-0' }}</td>
+                <td class="num cell-main">{{ g.cuotaMensualTotal | currency: 'COP': 'symbol': '1.0-0' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  <div class="empty">
+                    <span class="icon-chip">▤</span>
+                    <h3>Sin datos para el reporte</h3>
+                    <p>Registra préstamos para ver el desglose por tipo y estado.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Total cartera</td>
+              <td class="num mono">{{ r.totalPrestamos }}</td>
+              <td class="num mono">{{ r.montoTotal | currency: 'COP': 'symbol': '1.0-0' }}</td>
+              <td class="mute">GET /api/reportes/prestamos</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  }
 </div>

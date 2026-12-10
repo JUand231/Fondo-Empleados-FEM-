@@ -238,7 +238,7 @@ export class PrestamoNuevoPage implements OnInit {
         Swal.fire({
           icon: 'success',
           title: 'Solicitud registrada',
-          text: 'Quedó en estado «solicitado»: ahora faltan las dos firmas (RN-08).',
+          text: 'Quedó en estado «solicitado»: ahora faltan las dos firmas.',
           confirmButtonText: 'Ver detalle',
         }).then(() => this.router.navigate(['/prestamos', creado.idPrestamo]));
       },

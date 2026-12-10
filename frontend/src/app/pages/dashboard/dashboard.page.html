@@ -70,7 +70,7 @@
       <span class="kpi__value kpi__value--sm">
         @if (cargando()) { — } @else { {{ saldoFondo() | currency: 'COP': 'symbol': '1.0-0' }} }
       </span>
-      <span class="kpi__meta">ahorro acumulado de los afiliados (RF-06)</span>
+      <span class="kpi__meta">ahorro acumulado de los afiliados</span>
     </article>
 
     <article class="kpi kpi--warn">
@@ -93,7 +93,7 @@
       <section class="panel anim-in anim-2" style="height: 100%">
         <div class="panel-title">
           <h2><span class="dot"></span>Cartera por tipo de préstamo</h2>
-          <span class="section-title">RF-23</span>
+          <span class="section-title">Distribución</span>
         </div>
 
         @if (cargando()) {
@@ -138,7 +138,7 @@
       <section class="panel anim-in anim-3" style="height: 100%">
         <div class="panel-title">
           <h2><span class="dot dot--warn"></span>Esperando firma</h2>
-          <span class="section-title">RN-08</span>
+          <span class="section-title">Doble firma</span>
         </div>
 
         @if (cargando()) {
@@ -189,28 +189,28 @@
             <span class="step__num">1</span>
             <div>
               <div class="step__title">Solicitud con simulación en vivo</div>
-              <div class="step__desc">Se calcula la cuota y se valida el 50 % del salario (RN-05).</div>
+              <div class="step__desc">Se calcula la cuota y se valida el 50 % del salario.</div>
             </div>
           </div>
           <div class="step">
             <span class="step__num">2</span>
             <div>
               <div class="step__title">Código OTP al empleado</div>
-              <div class="step__desc">6 dígitos por WhatsApp, vigencia de 10 minutos, un solo uso (RN-06).</div>
+              <div class="step__desc">6 dígitos por WhatsApp, vigencia de 10 minutos, un solo uso.</div>
             </div>
           </div>
           <div class="step">
             <span class="step__num">3</span>
             <div>
               <div class="step__title">Código OTP a la gerente</div>
-              <div class="step__desc">3 intentos máximo; si se agotan se pide un código nuevo (RN-11).</div>
+              <div class="step__desc">3 intentos máximo; si se agotan se pide un código nuevo.</div>
             </div>
           </div>
           <div class="step step--done">
             <span class="step__num">4</span>
             <div>
               <div class="step__title">Préstamo aprobado</div>
-              <div class="step__desc">Solo con las DOS firmas queda en estado «aprobado» (RN-08) y entra a nómina.</div>
+              <div class="step__desc">Solo con las DOS firmas queda en estado «aprobado» y entra a nómina.</div>
             </div>
           </div>
         </div>

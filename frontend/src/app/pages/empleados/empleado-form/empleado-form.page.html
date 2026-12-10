@@ -4,9 +4,9 @@
     <div>
       <div class="kicker">
         @if (editandoId()) {
-          Edición · RF-03
+          Edición
         } @else {
-          Nuevo registro · RF-01
+          Nuevo registro
         }
       </div>
       <h1>{{ editandoId() ? 'Editar empleado' : 'Nuevo empleado' }}</h1>
@@ -14,7 +14,7 @@
         @if (editandoId()) {
           Actualiza los datos personales del empleado.
         } @else {
-          Registra un empleado y asígnalo a uno de los cargos (RF-02).
+          Registra un empleado y asígnalo a uno de los cargos.
         }
       </p>
     </div>
@@ -42,8 +42,10 @@
 
         @if (editandoId()) {
           <div class="note" style="margin-bottom: 18px">
-            Los cambios se aplican de inmediato en el listado (RF-03 ·
-            PUT /api/empleados/{{ editandoId() }}).
+            Nombres, cargo y salario se aplican de inmediato (PUT
+            /api/empleados/{{ editandoId() }}). Los cambios de
+            <strong>celular, correo o dirección</strong> quedan pendientes de
+            firma con código OTP y solo se aplican cuando el empleado firme.
           </div>
         }
 
@@ -219,7 +221,6 @@
       <section class="panel anim-in anim-2">
         <div class="panel-title">
           <h2><span class="dot"></span>Qué valida el formulario</h2>
-          <span class="section-title">RN-01</span>
         </div>
 
         <div class="steps">
@@ -227,7 +228,7 @@
             <span class="step__num">1</span>
             <div>
               <div class="step__title">Documento único</div>
-              <div class="step__desc">No puede repetirse entre empleados (RN-01).</div>
+              <div class="step__desc">No puede repetirse entre empleados.</div>
             </div>
           </div>
           <div class="step">
@@ -241,14 +242,14 @@
             <span class="step__num">3</span>
             <div>
               <div class="step__title">Cargo y salario</div>
-              <div class="step__desc">El salario base define la capacidad de endeudamiento (RN-05).</div>
+              <div class="step__desc">El salario base define la capacidad de endeudamiento.</div>
             </div>
           </div>
           <div class="step step--done">
             <span class="step__num">4</span>
             <div>
               <div class="step__title">Borrado lógico</div>
-              <div class="step__desc">Nada se borra de la base: el empleado queda inactivo (RF-04).</div>
+              <div class="step__desc">Nada se borra de la base: el empleado queda inactivo.</div>
             </div>
           </div>
         </div>
@@ -257,7 +258,7 @@
 
         <div class="note">
           <strong>Próxima sesión:</strong> al editar datos, el cambio quedará
-          <em>pendiente de firma</em> del propio empleado (RF-13 a RF-16).
+          <em>pendiente de firma</em> del propio empleado.
         </div>
       </section>
     </div>

@@ -57,6 +57,8 @@ export class EmpleadoFormPage implements OnInit {
   protected readonly cargos = signal<Cargo[]>([]);
   /** Copia editable del empleado (borrador del formulario). */
   protected readonly borrador = signal<Empleado>(empleadoVacio());
+  /** Copia tal cual vino del backend (para detectar los cambios RF-13). */
+  protected readonly original = signal<Empleado | null>(null);
   /** id en edición (null = creando). */
   protected readonly editandoId = signal<number | null>(null);
   /** true cuando el usuario intentó guardar (para mostrar errores). */
@@ -72,9 +74,13 @@ export class EmpleadoFormPage implements OnInit {
       this.editandoId.set(id);
       this.intentado.set(false);
       if (id) {
-        this.api.obtenerEmpleado(id).subscribe((empleado) => this.borrador.set({ ...empleado }));
+        this.api.obtenerEmpleado(id).subscribe((empleado) => {
+          this.borrador.set({ ...empleado });
+          this.original.set({ ...empleado });
+        });
       } else {
         this.borrador.set(empleadoVacio());
+        this.original.set(null);
       }
     });
   }
@@ -137,7 +143,16 @@ export class EmpleadoFormPage implements OnInit {
     return this.intentado() ? this.errores[campo] : null;
   }
 
-  /** Guarda (RF-01 al crear, RF-03 al editar) y vuelve al listado. */
+  /**
+   * Guarda el formulario:
+   *  - creación             → POST  /api/empleados            (RF-01)
+   *  - edición normal       → PUT   /api/empleados/{id}       (RF-03)
+   *  - edición con cambios  → PUT solo lo demás + POST /api/actualizaciones
+   *    de celular, correo o dirección, que quedan PENDIENTES de firma       (RF-13)
+   *
+   * RN-07: los 3 campos sensibles no se aplican hasta que el empleado
+   * firma con el OTP válido; el backend los copia recién al aplicar.
+   */
   guardar(): void {
     this.intentado.set(true);
     if (this.formularioInvalido) {
@@ -150,7 +165,37 @@ export class EmpleadoFormPage implements OnInit {
       return;
     }
 
-    this.api.guardarEmpleado(this.borrador()).subscribe({
+    const borrador = this.borrador();
+    const id = this.editandoId();
+    const original = this.original();
+
+    // Campos que el backend solo acepta mediante firma (RF-13)
+    const sensibles = ['celular', 'correo', 'direccion'] as const;
+    const datosNuevos: Record<string, string> = {};
+    if (id && original) {
+      for (const campo of sensibles) {
+        const antes = String(original[campo] ?? '').trim();
+        const despues = String(borrador[campo] ?? '').trim();
+        if (despues !== antes) datosNuevos[campo] = despues;
+      }
+    }
+
+    if (Object.keys(datosNuevos).length > 0) {
+      // 1) Guarda los cambios que NO necesitan firma (nombres, cargo, salario…)
+      const paraPut: Empleado = { ...borrador };
+      for (const campo of sensibles) {
+        if (campo in datosNuevos) paraPut[campo] = original![campo] ?? '';
+      }
+      this.api.guardarEmpleado(paraPut).subscribe({
+        next: () => this.solicitarFirmaCambio(id!, datosNuevos),
+        // 400 de negocio (p. ej. documento duplicado) → interceptor
+        error: () => {},
+      });
+      return;
+    }
+
+    // Creación o edición sin campos sensibles: todo directo (RF-01 / RF-03)
+    this.api.guardarEmpleado(borrador).subscribe({
       next: () => {
         Swal.fire({
           icon: 'success',
@@ -160,6 +205,37 @@ export class EmpleadoFormPage implements OnInit {
         }).then(() => this.router.navigate(['/empleados']));
       },
       // El error de negocio (400, p. ej. documento duplicado) lo pinta el interceptor
+      error: () => {},
+    });
+  }
+
+  /**
+   * RF-13 / RF-14: propone los cambios sensibles y pide la firma.
+   * El backend guarda la solicitud como 'pendiente', envía el OTP por
+   * WhatsApp y (en modo simulado) devuelve el código para mostrarlo.
+   */
+  private solicitarFirmaCambio(idEmpleado: number, datosNuevos: object): void {
+    this.api.solicitarActualizacion(idEmpleado, datosNuevos).subscribe({
+      next: (respuesta) => {
+        Swal.fire({
+          icon: 'info',
+          title: 'Cambio pendiente de firma',
+          text:
+            'Se envió un código de 6 dígitos al celular del empleado. ' +
+            'Los cambios se aplican recién cuando él firme con el código válido.',
+          confirmButtonText: 'Ir a firmar',
+        }).then(() => {
+          this.router.navigate(['/firmar'], {
+            queryParams: {
+              doc: 'actualizacion',
+              ref: respuesta.solicitud.idActualizacion,
+              codigo: respuesta.codigoSimulado ?? '',
+              volver: `/empleados/${idEmpleado}/editar`,
+            },
+          });
+        });
+      },
+      // El 400 (campo no permitido, empleado inexistente) lo pinta el interceptor
       error: () => {},
     });
   }

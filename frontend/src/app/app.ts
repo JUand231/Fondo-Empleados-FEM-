@@ -45,8 +45,10 @@ export class App {
     if (u.startsWith('/prestamos')) return 'Cartera de préstamos';
     if (u.startsWith('/empleados/nuevo')) return 'Nuevo empleado';
     if (/\/empleados\/\d+\/editar/.test(u)) return 'Editar empleado';
+    if (/\/empleados\/\d+\/estado-cuenta/.test(u)) return 'Estado de cuenta';
     if (u.startsWith('/empleados')) return 'Empleados';
     if (u.startsWith('/cargos')) return 'Cargos';
+    if (u.startsWith('/tipos-prestamo')) return 'Tipos de préstamo';
     if (u.startsWith('/fondo')) return 'Fondo y aportes';
     if (u.startsWith('/firmar')) return 'Firma digital';
     if (u.startsWith('/nomina')) return 'Nómina';
@@ -56,7 +58,7 @@ export class App {
   /** Miga de pan: la sección a la que pertenece la pantalla. */
   protected readonly seccion = computed(() => {
     const u = this.url();
-    if (u.startsWith('/prestamos')) return 'Préstamos';
+    if (u.startsWith('/prestamos') || u.startsWith('/tipos-prestamo')) return 'Préstamos';
     if (u.startsWith('/empleados') || u.startsWith('/cargos')) return 'Personas';
     if (u.startsWith('/fondo')) return 'Fondo';
     if (u.startsWith('/firmar') || u.startsWith('/nomina')) return 'Firma y nómina';

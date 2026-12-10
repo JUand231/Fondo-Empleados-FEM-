@@ -2,7 +2,7 @@
   <!-- ============ ENCABEZADO ============ -->
   <div class="page-head anim-in">
     <div>
-      <div class="kicker">RF-21 · RF-22 — Descuentos por período</div>
+      <div class="kicker">Descuentos por período</div>
       <h1>Nómina</h1>
       <p>
         Aportes al fondo y cuotas de los préstamos aprobados que se descuentan
@@ -54,22 +54,32 @@
       <button
         type="button"
         class="btn btn-primary btn-lg"
-        [disabled]="cargando() || filas().length === 0"
+        [disabled]="cargando() || filas().length === 0 || generando()"
         (click)="generar()"
       >
-        {{ yaGenerado() ? 'Regenerar vista previa' : 'Generar descuentos' }}
+        @if (generando()) {
+          Generando…
+        } @else if (yaGenerado()) {
+          Período ya generado
+        } @else {
+          Generar descuentos
+        }
       </button>
     </div>
 
     @if (yaGenerado()) {
       <div class="note note--ok" style="margin-top: 14px">
-        Los descuentos del período <strong>{{ periodo() }}</strong> ya fueron
-        generados (RF-21). Cada período se genera una sola vez.
+        Los descuentos del período <strong>{{ periodo() }}</strong> ya están en la
+        BD. La tabla muestra el reporte real de GET /api/nomina/{{
+          periodo()
+        }}/reporte. Cada período se genera una sola vez.
       </div>
     } @else {
       <div class="note" style="margin-top: 14px">
-        RN-09: solo descuentan los préstamos <strong>aprobados o en pago</strong>
-        con libranza activa; las solicitudes pendientes de firma no generan cuota.
+        <strong>Vista previa:</strong> al generar, el backend guarda estos
+        descuentos. Solo entran los préstamos
+        <strong>aprobados o en pago</strong> con libranza activa; las
+        solicitudes pendientes de firma no generan cuota.
       </div>
     }
   </section>
@@ -110,7 +120,7 @@
   <section class="panel anim-in anim-3">
     <div class="panel-title">
       <h2><span class="dot"></span>Descuentos por empleado</h2>
-      <span class="section-title">RF-22</span>
+      <span class="section-title">Por empleado</span>
     </div>
 
     <div class="table-responsive">
@@ -120,7 +130,6 @@
             <th scope="col">Empleado</th>
             <th scope="col" class="num">Aporte</th>
             <th scope="col" class="num">Cuotas</th>
-            <th scope="col" class="num">Total cuotas</th>
             <th scope="col" class="num">Total descuento</th>
           </tr>
         </thead>
@@ -139,14 +148,7 @@
               <td class="num mono">{{ f.aporte | currency: 'COP': 'symbol': '1.0-0' }}</td>
               <td class="num mono">
                 @if (f.cuotas > 0) {
-                  {{ f.cuotas }}
-                } @else {
-                  —
-                }
-              </td>
-              <td class="num mono">
-                @if (f.totalCuotas > 0) {
-                  {{ f.totalCuotas | currency: 'COP': 'symbol': '1.0-0' }}
+                  {{ f.cuotas | currency: 'COP': 'symbol': '1.0-0' }}
                 } @else {
                   —
                 }
@@ -155,7 +157,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="5">
+              <td colspan="4">
                 <div class="empty">
                   <span class="icon-chip">$</span>
                   @if (cargando()) {
@@ -173,9 +175,8 @@
         @if (filas().length > 0) {
           <tfoot>
             <tr>
-              <td>Totales del período</td>
+              <td>{{ yaGenerado() ? 'Totales del período (BD)' : 'Totales proyectados' }}</td>
               <td class="num mono">{{ totalAportes() | currency: 'COP': 'symbol': '1.0-0' }}</td>
-              <td class="num mono">{{ conCuotas() }}</td>
               <td class="num mono">{{ totalCuotas() | currency: 'COP': 'symbol': '1.0-0' }}</td>
               <td class="num mono">{{ totalDescuentos() | currency: 'COP': 'symbol': '1.0-0' }}</td>
             </tr>
