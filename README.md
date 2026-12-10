@@ -11,7 +11,7 @@ Aplicación para gestionar el Fondo de Empleados del SENA: afiliación, aportes,
 | Rol | GitHub |
 |---|---|
 | Desarrollador 1 | [@JUand231](https://github.com/JUand231) |
-| Desarrolladora 2 | [@devSofia](https://github.com/devSofia) |
+| Desarrolladora 2 | [@SofiaLara25](https://github.com/SofiaLara25) |
 
 ## Requisitos
 
