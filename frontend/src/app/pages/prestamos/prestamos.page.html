@@ -17,9 +17,9 @@
     <div class="banner anim-in">
       <span class="icon-chip icon-chip--warn">!</span>
       <div>
-        <strong>Backend sin conexión</strong>
-        No se pudo leer GET /api/prestamos. Arranca Spring Boot en http://localhost:8080
-        para ver la cartera del fondo.
+        <strong>Sin conexión con el servidor</strong>
+        No se pudo cargar la cartera de préstamos. Revisa que el servicio esté
+        encendido e inténtalo de nuevo.
       </div>
     </div>
   }
@@ -225,10 +225,9 @@
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="2">Total cartera</td>
+              <td colspan="3">Total cartera</td>
               <td class="num mono">{{ r.totalPrestamos }}</td>
               <td class="num mono">{{ r.montoTotal | currency: 'COP': 'symbol': '1.0-0' }}</td>
-              <td class="mute">GET /api/reportes/prestamos</td>
             </tr>
           </tfoot>
         </table>

@@ -1,12 +1,12 @@
 <div class="page">
-  <!-- ============ AVISO: BACKEND CAÍDO ============ -->
+  <!-- ============ AVISO SIN CONEXIÓN ============ -->
   @if (sinBackend()) {
     <div class="banner anim-in">
       <span class="icon-chip icon-chip--warn">!</span>
       <div>
-        <strong>No se pudo conectar con el backend</strong>
-        Arranca Spring Boot en http://localhost:8080 (y MySQL en XAMPP) para ver
-        datos reales. Mientras tanto, las pantallas muestran su estado vacío.
+        <strong>No se pudo conectar con el servidor</strong>
+        Revisa que el servicio esté encendido e inténtalo de nuevo. Mientras
+        tanto, las pantallas muestran su estado vacío.
       </div>
     </div>
   }

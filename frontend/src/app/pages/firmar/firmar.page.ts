@@ -335,8 +335,8 @@ export class FirmarPage implements OnInit, OnDestroy {
   avisoDeDemo(): void {
     Swal.fire({
       icon: 'info',
-      title: 'Modo simulado',
-      text: 'WhatsApp está en modo simulado (fem.whatsapp.proveedor=simulado): el código se muestra en pantalla en lugar de llegar al celular. Con la apikey real el OTP solo viaja por WhatsApp.',
+      title: 'Modo de prueba',
+      text: 'Por ahora el código de verificación se muestra en pantalla en lugar de enviarse al celular. Cuando se habilite el envío real por WhatsApp, el código llegará directo al teléfono sin cambiar nada más.',
       confirmButtonText: 'Entendido',
     });
   }

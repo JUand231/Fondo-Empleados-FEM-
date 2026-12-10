@@ -40,15 +40,6 @@
           <span class="icon-chip">{{ editandoId() ? '✎' : '＋' }}</span>
         </div>
 
-        @if (editandoId()) {
-          <div class="note" style="margin-bottom: 18px">
-            Nombres, cargo y salario se aplican de inmediato (PUT
-            /api/empleados/{{ editandoId() }}). Los cambios de
-            <strong>celular, correo o dirección</strong> quedan pendientes de
-            firma con código OTP y solo se aplican cuando el empleado firme.
-          </div>
-        }
-
         <form (submit)="$event.preventDefault(); guardar()" novalidate>
           <!-- ---------- Datos personales ---------- -->
           <div class="section-title" style="margin-bottom: 12px">Datos personales</div>
@@ -252,13 +243,6 @@
               <div class="step__desc">Nada se borra de la base: el empleado queda inactivo.</div>
             </div>
           </div>
-        </div>
-
-        <hr class="divider" />
-
-        <div class="note">
-          <strong>Próxima sesión:</strong> al editar datos, el cambio quedará
-          <em>pendiente de firma</em> del propio empleado.
         </div>
       </section>
     </div>

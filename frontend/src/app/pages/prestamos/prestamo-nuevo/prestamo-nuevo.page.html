@@ -5,8 +5,8 @@
       <div class="kicker">Simulador en vivo</div>
       <h1>Nueva solicitud de préstamo</h1>
       <p>
-        La cuota y la capacidad de endeudamiento las calcula el backend
-        mientras llenas el formulario.
+        La cuota y tu capacidad de endeudamiento se calculan mientras
+        llenas el formulario.
       </p>
     </div>
     <a class="btn btn-ghost-link" routerLink="/prestamos">← Volver a la cartera</a>
@@ -17,10 +17,9 @@
     <div class="banner anim-in">
       <span class="icon-chip icon-chip--warn">!</span>
       <div>
-        <strong>Backend sin conexión</strong>
-        Sin API no hay simulación: el cálculo de la cuota vive en
-        <span class="mono">PrestamoService</span> (no se duplica en el navegador).
-        Arranca Spring Boot en http://localhost:8080.
+        <strong>Sin conexión con el servidor</strong>
+        Sin conexión no hay simulación: la cuota se calcula en el servidor.
+        Revisa que el servicio esté encendido e inténtalo de nuevo.
       </div>
     </div>
   }
@@ -145,12 +144,6 @@
             </div>
           </div>
 
-          <div class="note" style="margin-top: 16px">
-            <strong>Reglas que valida el backend al solicitar:</strong>
-            empleado activo y afiliado · límites del tipo de préstamo ·
-            aporte + cuotas ≤ 50 % del salario.
-          </div>
-
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a class="btn btn-outline-secondary" routerLink="/prestamos">Cancelar</a>
             <button type="submit" class="btn btn-primary btn-lg" [disabled]="!viable()">
@@ -171,8 +164,8 @@
 
           @if (sinSimulacion()) {
             <div class="note note--warn">
-              No hay conexión con <span class="mono">GET /api/prestamos/simular</span>.
-              Arranca el backend para calcular la cuota.
+              No fue posible calcular la cuota. Revisa la conexión e
+              inténtalo de nuevo.
             </div>
           } @else if (simulando()) {
             <p class="mute" style="margin: 0">Calculando la cuota…</p>

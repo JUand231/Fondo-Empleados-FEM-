@@ -48,8 +48,8 @@
       </button>
 
       <div class="note" style="margin-top: 18px; text-align: left">
-        <strong>Modo simulado:</strong> el código se mostrará en pantalla para que
-        puedas completar la evidencia del taller.
+        <strong>Modo de prueba:</strong> el código aparecerá en pantalla para
+        que puedas registrarlo.
         <button type="button" class="btn btn-link btn-sm p-0" (click)="avisoDeDemo()">¿Por qué?</button>
       </div>
     }
@@ -64,12 +64,11 @@
         {{ documento() }} · {{ quienFirma() }}
       </p>
 
-      <!-- mensaje de WhatsApp simulado (solo cuando el backend lo devuelve) -->
       @if (codigoDemo()) {
         <div class="wa">
           <div class="wa__head">
             <span class="wa__dot"></span>
-            WhatsApp · FEM (simulado)
+            WhatsApp · FEM
           </div>
           <div class="wa__bubble">
             Su código FEM es <strong class="mono">{{ codigoDemo() }}</strong>

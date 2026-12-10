@@ -3,12 +3,15 @@ package co.sena.fem.service;
 import co.sena.fem.model.Afiliacion;
 import co.sena.fem.model.DescuentoNomina;
 import co.sena.fem.model.Empleado;
+import co.sena.fem.model.PlanPago;
 import co.sena.fem.model.Prestamo;
 import co.sena.fem.repository.AfiliacionRepository;
 import co.sena.fem.repository.DescuentoNominaRepository;
 import co.sena.fem.repository.EmpleadoRepository;
+import co.sena.fem.repository.PlanPagoRepository;
 import co.sena.fem.repository.PrestamoRepository;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -34,15 +37,18 @@ public class NominaService {
     private final AfiliacionRepository afiliacionRepository;
     private final PrestamoRepository prestamoRepository;
     private final EmpleadoRepository empleadoRepository;
+    private final PlanPagoRepository planPagoRepository;
 
     public NominaService(DescuentoNominaRepository descuentoRepository,
                          AfiliacionRepository afiliacionRepository,
                          PrestamoRepository prestamoRepository,
-                         EmpleadoRepository empleadoRepository) {
+                         EmpleadoRepository empleadoRepository,
+                         PlanPagoRepository planPagoRepository) {
         this.descuentoRepository = descuentoRepository;
         this.afiliacionRepository = afiliacionRepository;
         this.prestamoRepository = prestamoRepository;
         this.empleadoRepository = empleadoRepository;
+        this.planPagoRepository = planPagoRepository;
     }
 
     // ───────────────────── RF-21: GENERAR NÓMINA ─────────────────────
@@ -102,6 +108,24 @@ public class NominaService {
                 continue;
             }
 
+            // La nomina es el pago: busca la primera cuota pendiente del prestamo
+            List<PlanPago> cuotas = planPagoRepository
+                    .findByPrestamoIdPrestamoOrderByNumero(prestamo.getIdPrestamo());
+
+            PlanPago pendiente = cuotas.stream()
+                    .filter(c -> "pendiente".equals(c.getEstado()))
+                    .findFirst()
+                    .orElse(null);
+
+            // Sin cuota pendiente: el prestamo ya quedo saldado
+            if (pendiente == null) {
+                if (!cuotas.isEmpty() && !"pagado".equals(prestamo.getEstado())) {
+                    prestamo.setEstado("pagado");
+                    prestamoRepository.save(prestamo);
+                }
+                continue;
+            }
+
             DescuentoNomina d = new DescuentoNomina();
             d.setPeriodo(periodo);
             d.setEmpleado(prestamo.getEmpleado());
@@ -110,6 +134,22 @@ public class NominaService {
             d.setMonto(prestamo.getCuotaMensual());
             d.setGeneradoEl(ahora);
             generados.add(descuentoRepository.save(d));
+
+            // La cuota descontada queda pagada con su fecha (historial, no se borra)
+            pendiente.setEstado("pagado");
+            pendiente.setFechaPago(LocalDate.now());
+            planPagoRepository.save(pendiente);
+
+            // Maquina de estados del prestamo: aprobado -> en_pago -> pagado
+            boolean quedanPendientes = cuotas.stream()
+                    .anyMatch(c -> "pendiente".equals(c.getEstado()));
+
+            if (!quedanPendientes) {
+                prestamo.setEstado("pagado");
+            } else if ("aprobado".equals(prestamo.getEstado())) {
+                prestamo.setEstado("en_pago");
+            }
+            prestamoRepository.save(prestamo);
         }
 
         // ── Resumen ──
